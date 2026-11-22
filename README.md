@@ -118,3 +118,7 @@ BIRDY_DATA_DIR=/tmp/birdy-data BIRDNET_CONF=/path/to/birdnet.conf PORT=3003 node
 With an empty data folder it starts in setup mode; `BIRDNET_CONF` points the wizard at a
 `birdnet.conf` (its folder must hold `scripts/birds.db`). See [CLAUDE.md](CLAUDE.md) for how the
 code is laid out.
+
+## Licence
+
+[MIT](LICENSE). Bird photos, recordings and text fetched while Birdy runs (Wikipedia, iNaturalist, eBird) keep their own licences.
