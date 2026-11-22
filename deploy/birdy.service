@@ -1,0 +1,25 @@
+# Birdy: dashboard for BirdNET-Pi. Installed by install.sh, which fills in the @...@ fields.
+[Unit]
+Description=Birdy (dashboard for BirdNET-Pi)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=@USER@
+WorkingDirectory=@BIRDY_HOME@/app/backend
+Environment=NODE_ENV=production
+Environment=HOST=0.0.0.0
+Environment=PORT=@PORT@
+Environment=BIRDY_DATA_DIR=@BIRDY_HOME@/data
+ExecStart=@BIRDY_HOME@/runtime/node/bin/node server.js
+# Birdy also exits on purpose after a settings change, to start again with the new settings
+Restart=always
+RestartSec=3
+# BirdNET-Pi's own analysis always goes first
+Nice=10
+IOSchedulingClass=best-effort
+IOSchedulingPriority=7
+
+[Install]
+WantedBy=multi-user.target

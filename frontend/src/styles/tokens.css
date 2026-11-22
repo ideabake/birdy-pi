@@ -1,0 +1,174 @@
+/**
+ * Birdy design tokens. Generated from the tables in docs/DESIGN_SYSTEM.md; edit both together.
+ *
+ * Colours are stored as RGB channels so Tailwind can add opacity: bg-surface, text-ink-3,
+ * bg-accent/10. Use them through Tailwind classes or rgb(var(--token)); never write a hex in src/.
+ *
+ * Theme: <html data-theme="light|dark|auto">. "auto" follows the system setting.
+ * Set by src/theme.js (and an inline script in index.html, so there is no flash on load).
+ */
+
+:root,
+[data-theme="light"] {
+  color-scheme: light;
+  --page: 246 244 238;
+  --surface: 253 252 249;
+  --sunken: 239 236 228;
+  --line: 227 223 212;
+  --grid: 232 228 218;
+  --axis: 207 202 188;
+  --ink: 27 31 28;
+  --ink-2: 74 80 73;
+  --ink-3: 102 107 99;
+  --accent: 47 107 74;
+  --accent-strong: 36 85 57;
+  --accent-soft: 227 239 230;
+  --on-accent: 255 255 255;
+  --sun: 184 121 26;
+  --live: 194 65 45;
+  --field: 31 61 43;
+  --player: 27 31 28;
+  --on-player: 246 244 238;
+  --seq-0: 245 243 238;
+  --seq-1: 195 233 210;
+  --seq-2: 158 215 181;
+  --seq-3: 120 192 151;
+  --seq-4: 80 166 120;
+  --seq-5: 39 136 90;
+  --seq-6: 19 104 66;
+  --seq-7: 7 73 44;
+  --below-3: 163 96 28;
+  --below-2: 194 130 70;
+  --below-1: 225 188 157;
+  --usual: 233 230 221;
+  --above-1: 166 200 234;
+  --above-2: 88 151 210;
+  --above-3: 11 103 169;
+  --status-resident: 80 160 100;
+  --status-summer: 128 72 16;
+  --status-winter: 48 147 219;
+  --status-passage: 108 66 137;
+  --status-other: 139 143 134;
+  --shadow-1: 0 1px 1px rgb(27 31 28 / 0.05);
+  --shadow-2: 0 2px 6px rgb(27 31 28 / 0.08), 0 12px 32px rgb(27 31 28 / 0.14);
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+  --page: 18 21 18;
+  --surface: 27 31 28;
+  --sunken: 35 40 35;
+  --line: 47 53 47;
+  --grid: 42 48 42;
+  --axis: 65 72 64;
+  --ink: 236 235 228;
+  --ink-2: 191 195 184;
+  --ink-3: 149 154 143;
+  --accent: 124 196 156;
+  --accent-strong: 154 213 180;
+  --accent-soft: 34 51 42;
+  --on-accent: 16 38 26;
+  --sun: 224 165 68;
+  --live: 232 112 92;
+  --field: 26 51 36;
+  --player: 42 48 42;
+  --on-player: 236 235 228;
+  --seq-0: 31 35 31;
+  --seq-1: 29 58 42;
+  --seq-2: 32 77 53;
+  --seq-3: 35 99 67;
+  --seq-4: 41 126 84;
+  --seq-5: 56 156 106;
+  --seq-6: 86 188 134;
+  --seq-7: 134 221 172;
+  --below-3: 222 144 70;
+  --below-2: 162 100 37;
+  --below-1: 98 62 28;
+  --usual: 51 55 47;
+  --above-1: 38 74 108;
+  --above-2: 57 121 178;
+  --above-3: 92 171 242;
+  --status-resident: 78 166 131;
+  --status-summer: 160 91 17;
+  --status-winter: 82 148 230;
+  --status-passage: 149 82 144;
+  --status-other: 125 130 121;
+  --shadow-1: 0 1px 1px rgb(0 0 0 / 0.25);
+  --shadow-2: 0 2px 6px rgb(0 0 0 / 0.35), 0 12px 32px rgb(0 0 0 / 0.5);
+}
+
+@media (prefers-color-scheme: dark) {
+  [data-theme="auto"] {
+    color-scheme: dark;
+    --page: 18 21 18;
+    --surface: 27 31 28;
+    --sunken: 35 40 35;
+    --line: 47 53 47;
+    --grid: 42 48 42;
+    --axis: 65 72 64;
+    --ink: 236 235 228;
+    --ink-2: 191 195 184;
+    --ink-3: 149 154 143;
+    --accent: 124 196 156;
+    --accent-strong: 154 213 180;
+    --accent-soft: 34 51 42;
+    --on-accent: 16 38 26;
+    --sun: 224 165 68;
+    --live: 232 112 92;
+    --field: 26 51 36;
+    --player: 42 48 42;
+    --on-player: 236 235 228;
+    --seq-0: 31 35 31;
+    --seq-1: 29 58 42;
+    --seq-2: 32 77 53;
+    --seq-3: 35 99 67;
+    --seq-4: 41 126 84;
+    --seq-5: 56 156 106;
+    --seq-6: 86 188 134;
+    --seq-7: 134 221 172;
+    --below-3: 222 144 70;
+    --below-2: 162 100 37;
+    --below-1: 98 62 28;
+    --usual: 51 55 47;
+    --above-1: 38 74 108;
+    --above-2: 57 121 178;
+    --above-3: 92 171 242;
+    --status-resident: 78 166 131;
+    --status-summer: 160 91 17;
+    --status-winter: 82 148 230;
+    --status-passage: 149 82 144;
+    --status-other: 125 130 121;
+    --shadow-1: 0 1px 1px rgb(0 0 0 / 0.25);
+    --shadow-2: 0 2px 6px rgb(0 0 0 / 0.35), 0 12px 32px rgb(0 0 0 / 0.5);
+  }
+}
+
+:root {
+  --radius-sm: 6px;   /* heat cells, small marks */
+  --radius-md: 10px;  /* tiles, inputs, buttons inside cards */
+  --radius-lg: 16px;  /* cards, the player, the tab bar */
+
+  --motion-fast: 120ms;
+  --motion-base: 200ms;
+  --motion-slow: 320ms;
+  --ease-out: ease-out;
+  --ease-sheet: cubic-bezier(0.2, 0.8, 0.2, 1);
+
+  --font-sans: 'Figtree Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-serif: 'Source Serif 4 Variable', Georgia, 'Times New Roman', serif;
+}
+
+/* Reduced motion is one global rule: every transition and animation becomes instant. */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --motion-fast: 0ms;
+    --motion-base: 0ms;
+    --motion-slow: 0ms;
+  }
+  *, *::before, *::after {
+    animation-duration: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0ms !important;
+    scroll-behavior: auto !important;
+  }
+}

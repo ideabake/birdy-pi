@@ -1,0 +1,120 @@
+/**
+ * Base styles and the few shared classes that aren't Tailwind utilities.
+ * Colours come only from tokens.css. Type roles follow docs/DESIGN_SYSTEM.md, section 3.
+ */
+
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: var(--font-sans);
+  font-size: 15px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  color: rgb(var(--ink));
+  background: rgb(var(--page));
+  min-height: 100vh;
+  transition: background-color var(--motion-base) ease-out, color var(--motion-base) ease-out;
+}
+
+h1, h2, h3, h4 { letter-spacing: -0.01em; text-wrap: balance; }
+
+::selection { background: rgb(var(--accent-soft)); }
+
+/* One focus ring everywhere: 2px accent, never removed without a replacement */
+:focus-visible {
+  outline: 2px solid rgb(var(--accent));
+  outline-offset: 2px;
+}
+
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb {
+  background: rgb(var(--axis));
+  border-radius: 999px;
+  border: 2px solid rgb(var(--page));
+}
+::-webkit-scrollbar-thumb:hover { background: rgb(var(--ink-3)); }
+
+/* ---------- Type roles ---------- */
+.t-display  { font-family: var(--font-serif); font-size: 30px; line-height: 1.15; font-weight: 600; text-wrap: balance; }
+.t-section  { font-family: var(--font-serif); font-size: 24px; line-height: 1.2;  font-weight: 600; text-wrap: balance; }
+.t-takeaway { font-family: var(--font-serif); font-size: 19px; line-height: 1.28; font-weight: 600; text-wrap: balance; }
+@media (min-width: 700px) { .t-takeaway { font-size: 21px; } }
+.t-title    { font-size: 17px; line-height: 1.3;  font-weight: 600; }
+.t-small    { font-size: 13px; line-height: 1.45; }
+.t-caption  { font-size: 12px; line-height: 1.4; }
+.t-eyebrow  { font-size: 11px; line-height: 1.3; font-weight: 600; letter-spacing: 0.09em; text-transform: uppercase; }
+.t-stat     { font-size: 24px; line-height: 1.15; font-weight: 600; }
+/* A share-card number: big serif figures (the number strips on Today and Insights) */
+.t-figure   { font-family: var(--font-serif); font-size: 34px; line-height: 1; font-weight: 600; letter-spacing: -0.01em; font-variant-numeric: lining-nums; }
+@media (min-width: 700px) { .t-figure { font-size: 40px; } }
+.tabular    { font-variant-numeric: tabular-nums; }
+
+/* ---------- Fixed-dark "field" surface (the hero card): same in both themes ---------- */
+.field-bg {
+  background-color: rgb(var(--field));
+}
+
+/* ---------- Card: one treatment (surface, 1px line, radius 16, level-1 shadow) ---------- */
+.trail-card {
+  background: rgb(var(--surface));
+  border: 1px solid rgb(var(--line));
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-1);
+}
+.trail-card-hover { transition: border-color var(--motion-fast) ease-out; }
+.trail-card-hover:hover { border-color: rgb(var(--axis)); }
+
+/* ---------- Buttons: pill, 13px semibold ---------- */
+.trail-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: .5rem;
+  min-height: 44px;
+  padding: 0 1.25rem;
+  border-radius: 999px;
+  font-weight: 600; font-size: 13px;
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition: background-color var(--motion-fast) ease-out, border-color var(--motion-fast) ease-out;
+}
+.trail-btn-primary { background: rgb(var(--accent)); color: rgb(var(--on-accent)); }
+.trail-btn-primary:hover { background: rgb(var(--accent-strong)); }
+.trail-btn-outline { background: rgb(var(--surface)); color: rgb(var(--ink)); border-color: rgb(var(--line)); }
+.trail-btn-outline:hover { border-color: rgb(var(--ink-3)); }
+.trail-btn-live { background: rgb(var(--live)); color: white; }
+
+/* ---------- Chip: dot + word on sunken, pill ---------- */
+.trail-chip {
+  display: inline-flex; align-items: center; gap: .375rem;
+  padding: .125rem .625rem;
+  border-radius: 999px;
+  font-size: 12px; font-weight: 600; line-height: 1.25rem;
+  background: rgb(var(--sunken)); color: rgb(var(--ink-2));
+}
+.trail-chip-easy { background: rgb(var(--accent-soft)); color: rgb(var(--accent)); }
+
+.detection-card { transition: border-color var(--motion-fast) ease-out; }
+
+/* ---------- Skeleton: the one continuous animation (stops under reduced motion) ---------- */
+.skeleton {
+  background: linear-gradient(90deg, rgb(var(--sunken)) 25%, rgb(var(--grid)) 50%, rgb(var(--sunken)) 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.6s linear infinite;
+  border-radius: var(--radius-sm);
+}
+@keyframes shimmer { from { background-position: 200% 0; } to { background-position: -200% 0; } }
+
+/* ---------- Learning: the round-complete stamp lands once (docs/DESIGN_SYSTEM.md, Learning) ---------- */
+@keyframes learn-stamp {
+  0% { opacity: 0; transform: scale(1.6) rotate(-12deg); }
+  60% { opacity: 1; transform: scale(0.94) rotate(2deg); }
+  100% { opacity: 1; transform: scale(1) rotate(0); }
+}
+.learn-stamp { animation: learn-stamp var(--motion-slow) cubic-bezier(.2,.8,.2,1) both; }
+
+/* A piece of confetti flies out from the stamp and fades: once, about a second */
+@keyframes learn-confetti {
+  0% { opacity: 0; transform: translate(-50%, 0) rotate(0); }
+  12% { opacity: 1; }
+  100% { opacity: 0; transform: translate(calc(-50% + var(--dx)), calc(var(--dy) + 140px)) rotate(var(--spin)); }
+}
+.learn-confetti { opacity: 0; animation: learn-confetti 1100ms cubic-bezier(.15,.6,.3,1) both; }

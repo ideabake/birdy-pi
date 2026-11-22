@@ -1,0 +1,23 @@
+{
+  "_about": "Curated status for the likelihood score (services/likelihood.js), keyed by BirdNET's scientific name. allow: always shown (birds eBird under-reports, such as owls). not_british: no accepted British records, score capped at 2. vagrant: a rarity anywhere in Britain, or far out of range inland, capped at 9, so it is held back until you accept it. coastal: a bird of the coast or open sea, score halved unless the nearby hotspots report it around that date. Anything not listed is judged on eBird history and the garden's own record. aliases: BirdNET scientific name to eBird's, for names that neither the scientific nor the common name matches. Editing this file rescores every past day on the next refresh.",
+  "species": {
+    "Strix aluco": { "status": "allow", "note": "Tawny Owl: common, nocturnal, under-reported" },
+    "Athene noctua": { "status": "allow", "note": "Little Owl: a scarce resident, under-reported" },
+    "Asio otus": { "status": "allow", "note": "Long-eared Owl: secretive, under-reported" },
+    "Tyto alba": { "status": "allow", "note": "Barn Owl: resident locally, under-reported" },
+
+    "Dryocopus martius": { "status": "not_british", "note": "Black Woodpecker: no accepted British record" },
+
+    "Hippolais polyglotta": { "status": "vagrant", "note": "Melodious Warbler: rare vagrant, mostly to south-west coasts" },
+    "Certhia brachydactyla": { "status": "vagrant", "note": "Short-toed Treecreeper: a handful of British records, coastal; a known confusion with Treecreeper" },
+    "Corvus cornix": { "status": "vagrant", "note": "Hooded Crow: Scotland and Ireland; rare in the Midlands" },
+
+    "Arenaria interpres": { "status": "coastal", "note": "Turnstone: coast; rare inland passage" },
+    "Thalasseus sandvicensis": { "status": "coastal", "note": "Sandwich Tern: coast; rare inland passage" },
+    "Melanitta nigra": { "status": "coastal", "note": "Common Scoter: sea duck; inland mostly as night-flying migrants" },
+    "Branta bernicla": { "status": "coastal", "note": "Brent Goose: coastal estuaries" },
+    "Recurvirostra avosetta": { "status": "coastal", "note": "Avocet: coastal lagoons; occasional inland" },
+    "Pluvialis squatarola": { "status": "coastal", "note": "Grey Plover: coast; scarce inland passage" }
+  },
+  "aliases": {}
+}

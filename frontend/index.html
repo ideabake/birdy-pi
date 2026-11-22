@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>Birdy</title>
+
+    <!-- Apply the stored theme before first paint (no flash). Key must match src/theme.js -->
+    <script>
+      try {
+        var t = localStorage.getItem('birdy-theme');
+        if (t === 'light' || t === 'dark' || t === 'auto') document.documentElement.dataset.theme = t;
+      } catch (e) {}
+    </script>
+
+    <!-- PWA Manifest -->
+    <link rel="manifest" href="/manifest.json" />
+
+    <!-- Browser chrome follows the page token; src/theme.js updates it when the theme changes -->
+    <meta name="theme-color" content="rgb(246,244,238)" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+
+    <!-- iOS PWA -->
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="Birdy" />
+    <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+    <link rel="icon" type="image/svg+xml" href="/icons/icon.svg" />
+
+    <!-- App description -->
+    <meta name="description" content="Tracking birds in the garden" />
+
+    <!-- Fonts (Figtree, Source Serif 4) are self-hosted: see src/index.css -->
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
+</html>

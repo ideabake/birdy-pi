@@ -1,0 +1,64 @@
+#!/usr/bin/env bash
+# Birdy's helper on the Pi: update | status | logs | restart | uninstall
+set -euo pipefail
+
+BIRDY_HOME="${BIRDY_HOME:-$HOME/birdy}"
+[ -n "$BIRDY_HOME" ] && [ "$BIRDY_HOME" != "/" ] && [ "$BIRDY_HOME" != "$HOME" ] || { echo "BIRDY_HOME is not usable"; exit 1; }
+PORT="$(cat "$BIRDY_HOME/.port" 2>/dev/null || echo 3001)"
+
+case "${1:-}" in
+  update)
+    if [ ! -f "$BIRDY_HOME/.repo" ] || [ ! -f "$BIRDY_HOME/.token" ]; then
+      echo "No saved install details. Use the install line you were sent."
+      exit 1
+    fi
+    repo="$(cat "$BIRDY_HOME/.repo")"
+    token="$(cat "$BIRDY_HOME/.token")"
+    # Always run the newest installer: it knows how to move on from any older version
+    curl -fsSL -H "Authorization: Bearer $token" -H "Accept: application/vnd.github.raw" \
+      "https://api.github.com/repos/$repo/contents/install.sh" -o "$BIRDY_HOME/.install.sh" \
+      || { echo "GitHub refused the download. The install token may have expired: ask for a new install line."; exit 1; }
+    BIRDY_REPO="$repo" BIRDY_TOKEN="$token" bash "$BIRDY_HOME/.install.sh"
+    rm -f "$BIRDY_HOME/.install.sh"
+    ;;
+  status)
+    echo "Version: $(cat "$BIRDY_HOME/app/VERSION" 2>/dev/null || echo unknown)"
+    systemctl --no-pager --lines=0 status birdy.service || true
+    echo
+    curl -fsS -m 5 "http://127.0.0.1:$PORT/api/health" || echo "Birdy is not answering on port $PORT (during setup this is normal: open it in a browser)."
+    echo
+    ;;
+  logs)
+    journalctl -u birdy.service -n "${2:-100}" -f
+    ;;
+  restart)
+    sudo systemctl restart birdy.service
+    ;;
+  uninstall)
+    keep=""
+    if [ "${2:-}" = "--keep-data" ]; then keep=1; fi
+    echo "This removes Birdy from this Pi. BirdNET-Pi is not touched."
+    if [ -z "$keep" ]; then
+      echo "Your Birdy settings, sightings, learning progress and kept recordings ($BIRDY_HOME/data)"
+      echo "will be deleted too. Use 'birdy uninstall --keep-data' to keep them."
+    fi
+    read -r -p "Type yes to go ahead: " answer
+    if [ "$answer" != "yes" ]; then echo "Nothing was changed."; exit 0; fi
+    sudo systemctl disable --now birdy.service 2>/dev/null || true
+    sudo rm -f /etc/systemd/system/birdy.service
+    sudo systemctl daemon-reload
+    for part in app runtime bin; do rm -rf "${BIRDY_HOME:?}/${part:?}"; done
+    rm -f "$BIRDY_HOME/.repo" "$BIRDY_HOME/.token" "$BIRDY_HOME/.port"
+    if [ -n "$keep" ]; then
+      echo "Birdy is removed. Your data is still in $BIRDY_HOME/data."
+    else
+      rm -rf "${BIRDY_HOME:?}/data"
+      rmdir "$BIRDY_HOME" 2>/dev/null || true
+      echo "Birdy is removed."
+    fi
+    ;;
+  *)
+    echo "Usage: birdy update | status | logs [lines] | restart | uninstall [--keep-data]"
+    exit 1
+    ;;
+esac

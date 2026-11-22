@@ -1,0 +1,28 @@
+{
+  "name": "birdnet-dashboard-backend",
+  "version": "1.0.0",
+  "description": "Backend server for BirdNet Dashboard - connects to BirdNetPi SQLite database",
+  "main": "server.js",
+  "type": "module",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "test": "node --test test/*.test.js"
+  },
+  "dependencies": {
+    "@fontsource/figtree": "^5.3.0",
+    "@fontsource/source-serif-4": "^5.3.1",
+    "@resvg/resvg-js": "^2.6.2",
+    "better-sqlite3": "^11.6.0",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "htm": "^3.1.1",
+    "node-cron": "^3.0.3",
+    "satori": "^0.63.2",
+    "web-push": "^3.6.7"
+  },
+  "allowScripts": {
+    "better-sqlite3@11.10.0": true
+  }
+}

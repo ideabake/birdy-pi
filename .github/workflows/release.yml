@@ -1,0 +1,25 @@
+# Push a tag like v1.2.0 to publish a release the Pi installer can download.
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    # arm64 Linux, the same platform as 64-bit Raspberry Pi OS, so the native modules match
+    runs-on: ubuntu-24.04-arm
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Build the bundle (runs the tests first)
+        run: scripts/make-release.sh "$GITHUB_REF_NAME"
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" dist/birdy-linux-arm64.tar.gz --title "$GITHUB_REF_NAME" --generate-notes

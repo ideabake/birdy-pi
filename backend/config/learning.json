@@ -1,0 +1,795 @@
+{
+  "_about": "The Learning curriculum (services/learning/curriculum.js). Units are taught in this order; a unit opens when the one before it is passed. A unit with \"season\" (winter or summer) stands outside that chain: it opens once the first unit is passed and at least two of its birds have been heard in the last 30 days, and is 'away' otherwise. Each species has a UK name, a line on its sound, two things to look for, and the birds it is confused with (used as the hard wrong answers once a bird is known). \"inat\" is the name iNaturalist files the species under, where it differs from BirdNET's (scripts/fetch_learning_photos.js). Hand-written and checked: nothing here is generated at runtime. Species the garden has never recorded are skipped. childUnits is the short picture-only path for spotters with \"child\": true in spotters.json.",
+  "units": [
+    {
+      "id": "everyday",
+      "title": "The everyday five",
+      "blurb": "Here almost every day of the year.",
+      "species": [
+        "Erithacus rubecula",
+        "Cyanistes caeruleus",
+        "Pica pica",
+        "Carduelis carduelis",
+        "Corvus monedula"
+      ]
+    },
+    {
+      "id": "doves",
+      "title": "Pigeons and doves",
+      "blurb": "Three coos that are easy to tell apart once you count the notes.",
+      "species": [
+        "Columba palumbus",
+        "Streptopelia decaocto",
+        "Columba oenas"
+      ]
+    },
+    {
+      "id": "black",
+      "title": "Black birds",
+      "blurb": "Four birds that all look black from a distance.",
+      "species": [
+        "Turdus merula",
+        "Corvus frugilegus",
+        "Corvus corone",
+        "Sturnus vulgaris"
+      ]
+    },
+    {
+      "id": "tits",
+      "title": "Tits and tiny birds",
+      "blurb": "Small, quick and usually in a mixed flock.",
+      "species": [
+        "Parus major",
+        "Aegithalos caudatus",
+        "Periparus ater",
+        "Regulus regulus"
+      ]
+    },
+    {
+      "id": "brown",
+      "title": "Brown birds",
+      "blurb": "Plain to look at, so the voice does most of the work.",
+      "species": [
+        "Troglodytes troglodytes",
+        "Prunella modularis",
+        "Turdus philomelos",
+        "Turdus viscivorus"
+      ]
+    },
+    {
+      "id": "finches",
+      "title": "Finches",
+      "blurb": "Seed-eaters with thick bills and twittering songs.",
+      "species": [
+        "Chloris chloris",
+        "Fringilla coelebs",
+        "Linaria cannabina",
+        "Pyrrhula pyrrhula"
+      ]
+    },
+    {
+      "id": "water",
+      "title": "Water's edge",
+      "blurb": "The birds of the pond and the stream.",
+      "species": [
+        "Anas platyrhynchos",
+        "Gallinula chloropus",
+        "Fulica atra",
+        "Ardea cinerea",
+        "Motacilla alba",
+        "Motacilla cinerea"
+      ]
+    },
+    {
+      "id": "woods",
+      "title": "Fields and woods",
+      "blurb": "Louder and shyer birds from the trees and the field edge.",
+      "species": [
+        "Picus viridis",
+        "Dendrocopos major",
+        "Garrulus glandarius",
+        "Certhia familiaris",
+        "Phasianus colchicus"
+      ]
+    },
+    {
+      "id": "overhead",
+      "title": "Overhead",
+      "blurb": "Look up: two birds of prey and two gulls.",
+      "species": [
+        "Buteo buteo",
+        "Milvus milvus",
+        "Chroicocephalus ridibundus",
+        "Larus argentatus"
+      ]
+    },
+    {
+      "id": "wetland",
+      "title": "Ducks and waders",
+      "blurb": "Visitors to the water that are heard more often than seen.",
+      "species": [
+        "Mareca strepera",
+        "Anas crecca",
+        "Haematopus ostralegus",
+        "Rallus aquaticus"
+      ]
+    },
+    {
+      "id": "winter",
+      "title": "Winter visitors",
+      "season": "winter",
+      "blurb": "Here from October to March, from the north and east.",
+      "species": [
+        "Turdus iliacus",
+        "Turdus pilaris",
+        "Spinus spinus",
+        "Fringilla montifringilla"
+      ]
+    },
+    {
+      "id": "summer",
+      "title": "Summer visitors",
+      "season": "summer",
+      "blurb": "Here from April to September, back from Africa.",
+      "species": [
+        "Apus apus",
+        "Hirundo rustica",
+        "Delichon urbicum",
+        "Phylloscopus collybita",
+        "Phylloscopus trochilus",
+        "Sylvia atricapilla"
+      ]
+    }
+  ],
+  "childUnits": [
+    {
+      "id": "child-1",
+      "title": "First birds",
+      "species": [
+        "Erithacus rubecula",
+        "Pica pica",
+        "Cyanistes caeruleus"
+      ]
+    },
+    {
+      "id": "child-2",
+      "title": "Big and small",
+      "species": [
+        "Columba palumbus",
+        "Turdus merula",
+        "Carduelis carduelis"
+      ]
+    },
+    {
+      "id": "child-3",
+      "title": "More friends",
+      "species": [
+        "Corvus monedula",
+        "Parus major",
+        "Streptopelia decaocto"
+      ]
+    },
+    {
+      "id": "child-4",
+      "title": "Garden and pond",
+      "species": [
+        "Aegithalos caudatus",
+        "Troglodytes troglodytes",
+        "Anas platyrhynchos"
+      ]
+    }
+  ],
+  "species": {
+    "Erithacus rubecula": {
+      "name": "Robin",
+      "sound": "A sweet, wistful warble with pauses between phrases. It sings all winter, and at night under street lights. The call is a sharp 'tic'.",
+      "features": [
+        "Orange-red face and breast",
+        "Plump and upright, plain brown above"
+      ],
+      "confusedWith": [
+        "Prunella modularis",
+        "Troglodytes troglodytes"
+      ]
+    },
+    "Cyanistes caeruleus": {
+      "name": "Blue Tit",
+      "sound": "Two or three high notes and then a quick trill: 'tsee-tsee-tsee-chuchuchuchu'.",
+      "features": [
+        "Blue cap and a dark line through the eye on a white face",
+        "Yellow underneath"
+      ],
+      "confusedWith": [
+        "Parus major",
+        "Periparus ater"
+      ]
+    },
+    "Pica pica": {
+      "name": "Magpie",
+      "sound": "A harsh, rattling chatter, like a shaken box of matches.",
+      "features": [
+        "Black and white with a very long tail",
+        "Wings and tail shine blue and green in good light"
+      ],
+      "confusedWith": [
+        "Corvus monedula"
+      ]
+    },
+    "Carduelis carduelis": {
+      "name": "Goldfinch",
+      "sound": "A liquid, tinkling twitter, like tiny bells. Usually several birds at once.",
+      "features": [
+        "Red face on a black and white head",
+        "Broad yellow bar across black wings"
+      ],
+      "confusedWith": [
+        "Chloris chloris",
+        "Spinus spinus",
+        "Linaria cannabina"
+      ]
+    },
+    "Corvus monedula": {
+      "name": "Jackdaw",
+      "inat": "Coloeus monedula",
+      "sound": "A sharp, cheerful 'chack' or 'jack', the sound it is named after.",
+      "features": [
+        "A small crow with a grey back to its head",
+        "Pale, silvery eye"
+      ],
+      "confusedWith": [
+        "Corvus frugilegus",
+        "Corvus corone"
+      ]
+    },
+    "Columba palumbus": {
+      "name": "Woodpigeon",
+      "sound": "Five husky notes with the weight on the second: 'take TWO cows, Taffy'.",
+      "features": [
+        "Big and grey with a white patch on the side of the neck",
+        "A white band across each wing when it flies"
+      ],
+      "confusedWith": [
+        "Streptopelia decaocto",
+        "Columba oenas"
+      ]
+    },
+    "Streptopelia decaocto": {
+      "name": "Collared Dove",
+      "sound": "Three notes with the weight in the middle, over and over: 'u-NI-ted, u-NI-ted'.",
+      "features": [
+        "Slim and pale, a pinkish buff-grey all over",
+        "Thin black half-collar on the back of the neck"
+      ],
+      "confusedWith": [
+        "Columba palumbus",
+        "Columba oenas"
+      ]
+    },
+    "Columba oenas": {
+      "name": "Stock Dove",
+      "sound": "A deep, quiet 'ooo-wuh, ooo-wuh', each one rising, repeated many times.",
+      "features": [
+        "Like a small Woodpigeon with no white on the neck or wings",
+        "Dark eye and a glossy green patch on the neck"
+      ],
+      "confusedWith": [
+        "Columba palumbus",
+        "Streptopelia decaocto"
+      ]
+    },
+    "Turdus merula": {
+      "name": "Blackbird",
+      "sound": "A slow, mellow, fluting song from a high perch. The alarm is a loud 'chink-chink-chink'.",
+      "features": [
+        "The male is black with an orange-yellow bill and eye-ring",
+        "The female is dark brown all over"
+      ],
+      "confusedWith": [
+        "Sturnus vulgaris",
+        "Turdus philomelos"
+      ]
+    },
+    "Corvus frugilegus": {
+      "name": "Rook",
+      "sound": "A flat, nasal 'kaah', usually from many birds together.",
+      "features": [
+        "Bare, pale grey skin around the base of the bill",
+        "Peaked head and shaggy 'trousers' on the thighs"
+      ],
+      "confusedWith": [
+        "Corvus corone",
+        "Corvus monedula"
+      ]
+    },
+    "Corvus corone": {
+      "name": "Carrion Crow",
+      "sound": "A hard, angry 'kraa', often three in a row.",
+      "features": [
+        "All black, including the stout bill",
+        "Neat and flat-headed; usually alone or in a pair"
+      ],
+      "confusedWith": [
+        "Corvus frugilegus",
+        "Corvus monedula"
+      ]
+    },
+    "Sturnus vulgaris": {
+      "name": "Starling",
+      "sound": "A jumble of whistles, clicks and wheezes. It copies other birds, and sometimes phones.",
+      "features": [
+        "Glossy black with a purple and green sheen, spotted with white in winter",
+        "Short tail and pointed wings; it walks rather than hops"
+      ],
+      "confusedWith": [
+        "Turdus merula"
+      ]
+    },
+    "Parus major": {
+      "name": "Great Tit",
+      "sound": "A ringing two-note 'tea-cher, tea-cher', like a squeaky bicycle pump.",
+      "features": [
+        "Black head with big white cheeks",
+        "Yellow underneath with a black stripe down the middle"
+      ],
+      "confusedWith": [
+        "Cyanistes caeruleus",
+        "Periparus ater"
+      ]
+    },
+    "Aegithalos caudatus": {
+      "name": "Long-tailed Tit",
+      "sound": "A thin 'see-see-see' and a dry, rippling 'trrr', from a flock on the move.",
+      "features": [
+        "A tiny round body with a tail longer than the rest of it",
+        "Pink, black and white"
+      ],
+      "confusedWith": [
+        "Motacilla alba"
+      ]
+    },
+    "Periparus ater": {
+      "name": "Coal Tit",
+      "sound": "Like a faster, thinner Great Tit: a high 'pee-chew, pee-chew'.",
+      "features": [
+        "Black head with a white stripe down the back of the neck",
+        "Buff underneath, with no yellow or blue"
+      ],
+      "confusedWith": [
+        "Parus major",
+        "Cyanistes caeruleus"
+      ]
+    },
+    "Regulus regulus": {
+      "name": "Goldcrest",
+      "sound": "A very high, thin 'seedle-seedle-seedle' that ends in a flourish. Some adults can no longer hear it.",
+      "features": [
+        "Britain's smallest bird, dull green with a pale face",
+        "A yellow stripe on the crown with black edges"
+      ],
+      "confusedWith": [
+        "Troglodytes troglodytes",
+        "Periparus ater"
+      ]
+    },
+    "Troglodytes troglodytes": {
+      "name": "Wren",
+      "inat": "Nannus troglodytes",
+      "sound": "A very loud burst of song for such a small bird, with a fast rattling trill in the middle.",
+      "features": [
+        "Tiny, round and brown",
+        "Short tail held cocked upright"
+      ],
+      "confusedWith": [
+        "Prunella modularis",
+        "Regulus regulus"
+      ]
+    },
+    "Prunella modularis": {
+      "name": "Dunnock",
+      "sound": "A quick, thin, hurried warble, like a squeaky trolley wheel. It has no trill, unlike the Wren.",
+      "features": [
+        "Grey head and breast with a streaky brown back",
+        "Thin bill; it creeps along the ground under hedges"
+      ],
+      "confusedWith": [
+        "Erithacus rubecula",
+        "Troglodytes troglodytes"
+      ]
+    },
+    "Turdus philomelos": {
+      "name": "Song Thrush",
+      "sound": "It says everything two or three times: short, clear phrases, each one repeated.",
+      "features": [
+        "Warm brown above",
+        "Cream breast covered in dark spots shaped like arrowheads"
+      ],
+      "confusedWith": [
+        "Turdus viscivorus",
+        "Turdus iliacus",
+        "Turdus merula"
+      ]
+    },
+    "Turdus iliacus": {
+      "name": "Redwing",
+      "sound": "A thin, drawn-out 'tseep', often from birds flying over at night in autumn and winter.",
+      "features": [
+        "A bold cream stripe above the eye",
+        "Rusty red on the flanks and under the wing"
+      ],
+      "confusedWith": [
+        "Turdus philomelos",
+        "Turdus pilaris"
+      ]
+    },
+    "Chloris chloris": {
+      "name": "Greenfinch",
+      "sound": "A long, wheezy 'dzweee', and a run of trills like a canary.",
+      "features": [
+        "Stocky and olive-green with a thick, pale bill",
+        "Yellow along the edge of the wing and the sides of the tail"
+      ],
+      "confusedWith": [
+        "Spinus spinus",
+        "Carduelis carduelis"
+      ]
+    },
+    "Fringilla coelebs": {
+      "name": "Chaffinch",
+      "sound": "A dry rattle that speeds up downhill and ends with a flourish, like a bowler running in to bowl. The call is a bright 'pink, pink'.",
+      "features": [
+        "The male has a pink breast and a blue-grey cap",
+        "Two white bars on the wing, on males and females alike"
+      ],
+      "confusedWith": [
+        "Fringilla montifringilla",
+        "Linaria cannabina",
+        "Pyrrhula pyrrhula"
+      ]
+    },
+    "Spinus spinus": {
+      "name": "Siskin",
+      "sound": "A fast, sweet twitter with a long wheeze near the end. The call is a clear, falling 'tsew'.",
+      "features": [
+        "A small, streaky, yellow-green finch; the male has a black cap",
+        "Yellow bars on the wing; it often hangs upside down to feed"
+      ],
+      "confusedWith": [
+        "Chloris chloris",
+        "Carduelis carduelis"
+      ]
+    },
+    "Linaria cannabina": {
+      "name": "Linnet",
+      "sound": "A fast, musical twitter, and a bouncing 'tig-it, tig-it' as it flies.",
+      "features": [
+        "Brown back and grey head; in summer the male has a crimson forehead and breast",
+        "White flashes in the wings and tail"
+      ],
+      "confusedWith": [
+        "Fringilla coelebs",
+        "Carduelis carduelis"
+      ]
+    },
+    "Anas platyrhynchos": {
+      "name": "Mallard",
+      "sound": "The female gives the classic loud 'QUACK-quack-quack', fading away. The male makes a quiet rasp.",
+      "features": [
+        "The male has a glossy green head, a white collar and a yellow bill",
+        "The female is mottled brown with a blue patch on the wing"
+      ],
+      "confusedWith": []
+    },
+    "Gallinula chloropus": {
+      "name": "Moorhen",
+      "sound": "A sudden, loud, bubbling 'krrruk' from the reeds.",
+      "features": [
+        "Red bill with a yellow tip",
+        "A white line along the side, and white under the tail, which it flicks"
+      ],
+      "confusedWith": [
+        "Fulica atra"
+      ]
+    },
+    "Fulica atra": {
+      "name": "Coot",
+      "sound": "A loud, sharp 'kowk', and a high, explosive 'pix'.",
+      "features": [
+        "All black with a white bill and a white shield on the forehead",
+        "Rounder and bigger than a Moorhen"
+      ],
+      "confusedWith": [
+        "Gallinula chloropus"
+      ]
+    },
+    "Ardea cinerea": {
+      "name": "Grey Heron",
+      "sound": "A loud, harsh 'fraank', usually as it flies over.",
+      "features": [
+        "Tall and grey with a long neck and a bill like a dagger",
+        "Flies on slow, bowed wings with its neck tucked in"
+      ],
+      "confusedWith": []
+    },
+    "Motacilla alba": {
+      "name": "Pied Wagtail",
+      "sound": "A cheerful two-note 'chis-ick' as it flies over.",
+      "features": [
+        "Black, white and grey",
+        "Runs along the ground, wagging its long tail"
+      ],
+      "confusedWith": [
+        "Motacilla cinerea",
+        "Aegithalos caudatus"
+      ]
+    },
+    "Motacilla cinerea": {
+      "name": "Grey Wagtail",
+      "sound": "A sharper, more metallic 'tzit-tzit' than the Pied Wagtail's.",
+      "features": [
+        "Grey back with lemon yellow under the tail",
+        "A very long tail that never stops wagging; it likes running water"
+      ],
+      "confusedWith": [
+        "Motacilla alba"
+      ]
+    },
+    "Turdus viscivorus": {
+      "name": "Mistle Thrush",
+      "sound": "A dry rattle, like a football rattle, as it flies. The song is loud and wild, like a Blackbird in a hurry, often from a treetop in bad weather.",
+      "features": [
+        "Bigger and greyer than a Song Thrush, and stands very upright",
+        "Round black spots on a pale breast, and white corners to the tail"
+      ],
+      "confusedWith": [
+        "Turdus philomelos",
+        "Turdus pilaris"
+      ]
+    },
+    "Pyrrhula pyrrhula": {
+      "name": "Bullfinch",
+      "sound": "A soft, sad, single whistle: 'peu'. Easy to miss.",
+      "features": [
+        "The male has a rose-pink breast and a black cap; the female is grey-buff below",
+        "A stout black bill and a white rump as it flies away"
+      ],
+      "confusedWith": [
+        "Fringilla coelebs"
+      ]
+    },
+    "Picus viridis": {
+      "name": "Green Woodpecker",
+      "sound": "A loud, ringing laugh that falls away: 'klu-klu-klu-klu'. It is known as the yaffle.",
+      "features": [
+        "Green above with a red crown and a yellow rump",
+        "Usually on the lawn, digging for ants"
+      ],
+      "confusedWith": [
+        "Dendrocopos major"
+      ]
+    },
+    "Dendrocopos major": {
+      "name": "Great Spotted Woodpecker",
+      "sound": "A sharp, loud 'kick'. In spring it drums on dead wood: a burst of less than a second.",
+      "features": [
+        "Black and white with a red patch under the tail",
+        "A big white oval patch on each shoulder"
+      ],
+      "confusedWith": [
+        "Picus viridis"
+      ]
+    },
+    "Garrulus glandarius": {
+      "name": "Jay",
+      "sound": "A harsh, tearing screech: 'skaaak'. It can also copy a Buzzard.",
+      "features": [
+        "Pinkish-brown with a black moustache",
+        "A bright blue patch on the wing and a white rump"
+      ],
+      "confusedWith": [
+        "Pica pica"
+      ]
+    },
+    "Certhia familiaris": {
+      "name": "Treecreeper",
+      "sound": "A very high, thin 'tsee', and a song that trickles downhill and ends in a flourish.",
+      "features": [
+        "Like a mouse climbing a trunk: brown above, white below",
+        "A thin bill that curves down; it always climbs upwards, then flies to the foot of the next tree"
+      ],
+      "confusedWith": [
+        "Troglodytes troglodytes",
+        "Regulus regulus"
+      ]
+    },
+    "Phasianus colchicus": {
+      "name": "Pheasant",
+      "sound": "A loud, sudden double crow, 'korr-kok', often followed by a whirr of wings.",
+      "features": [
+        "The male is copper with a green head, red face and a very long tail",
+        "The female is sandy brown with dark marks and a shorter pointed tail"
+      ],
+      "confusedWith": []
+    },
+    "Buteo buteo": {
+      "name": "Buzzard",
+      "sound": "A wild, mewing 'pee-yaa', falling in pitch, from a bird circling high up.",
+      "features": [
+        "A big brown bird of prey with broad wings and a short, rounded tail",
+        "Soars in wide circles with its wings held in a shallow V"
+      ],
+      "confusedWith": [
+        "Milvus milvus"
+      ]
+    },
+    "Milvus milvus": {
+      "name": "Red Kite",
+      "sound": "A thin, whinnying whistle that wobbles: 'peee-ooo-ee-oo-ee'.",
+      "features": [
+        "A long, deeply forked rusty tail that twists as it steers",
+        "Long wings with a white patch near each tip"
+      ],
+      "confusedWith": [
+        "Buteo buteo"
+      ]
+    },
+    "Chroicocephalus ridibundus": {
+      "name": "Black-headed Gull",
+      "sound": "A harsh, rolling scream: 'krreearr'. Noisy in flocks.",
+      "features": [
+        "A small gull with red legs and bill; in winter just a dark spot behind the eye",
+        "The head turns chocolate brown in spring; a white front edge to the wing in flight"
+      ],
+      "confusedWith": [
+        "Larus argentatus"
+      ]
+    },
+    "Larus argentatus": {
+      "name": "Herring Gull",
+      "sound": "The seaside sound: a long, laughing 'kyow-kyow-kyow', and a deep 'gag-ag-ag'.",
+      "features": [
+        "A big gull with a pale grey back and pink legs",
+        "A heavy yellow bill with a red spot"
+      ],
+      "confusedWith": [
+        "Chroicocephalus ridibundus"
+      ]
+    },
+    "Mareca strepera": {
+      "name": "Gadwall",
+      "sound": "The male gives a short, nasal 'mep'; the female a quack higher than a Mallard's.",
+      "features": [
+        "The male is finely patterned grey with a black rear end",
+        "A small white square on the wing, on males and females"
+      ],
+      "confusedWith": [
+        "Anas platyrhynchos",
+        "Anas crecca"
+      ]
+    },
+    "Anas crecca": {
+      "name": "Teal",
+      "sound": "The male gives a clear, ringing 'prip, prip', like a small bell.",
+      "features": [
+        "Britain's smallest duck; the male has a chestnut head with a green eye-patch",
+        "A yellow triangle under the tail of the male, and a green wing patch on both"
+      ],
+      "confusedWith": [
+        "Mareca strepera",
+        "Anas platyrhynchos"
+      ]
+    },
+    "Haematopus ostralegus": {
+      "name": "Oystercatcher",
+      "sound": "A loud, piping 'kleep, kleep', often speeding into a trill.",
+      "features": [
+        "Black above and white below",
+        "A long orange-red bill and pink legs"
+      ],
+      "confusedWith": []
+    },
+    "Rallus aquaticus": {
+      "name": "Water Rail",
+      "sound": "A sudden squeal and grunt from thick reeds, like a piglet. It is very rarely seen.",
+      "features": [
+        "A long red bill, slightly curved down",
+        "Brown streaked back, blue-grey face and breast, barred black and white flanks"
+      ],
+      "confusedWith": [
+        "Gallinula chloropus"
+      ]
+    },
+    "Turdus pilaris": {
+      "name": "Fieldfare",
+      "sound": "A harsh, chuckling 'chack-chack-chack' from a flock flying over.",
+      "features": [
+        "Grey head and rump with a chestnut back",
+        "A big thrush with a speckled, orange-washed breast; nearly always in a flock"
+      ],
+      "confusedWith": [
+        "Turdus viscivorus",
+        "Turdus iliacus"
+      ]
+    },
+    "Fringilla montifringilla": {
+      "name": "Brambling",
+      "sound": "A hard, nasal, rising 'tchwee', quite unlike a Chaffinch's 'pink'.",
+      "features": [
+        "Orange breast and shoulders",
+        "A long white rump as it flies up, often from among Chaffinches"
+      ],
+      "confusedWith": [
+        "Fringilla coelebs"
+      ]
+    },
+    "Apus apus": {
+      "name": "Swift",
+      "sound": "A shrill, piercing scream from a party racing over the rooftops.",
+      "features": [
+        "All dark with long, stiff wings shaped like a sickle",
+        "Never perches on wires or the ground; here only from May to August"
+      ],
+      "confusedWith": [
+        "Hirundo rustica",
+        "Delichon urbicum"
+      ]
+    },
+    "Hirundo rustica": {
+      "name": "Swallow",
+      "sound": "A cheerful, bubbling twitter with a dry rattle in it. The call is a bright 'vit, vit'.",
+      "features": [
+        "Long tail streamers and a dark red throat",
+        "Glossy blue-black above and cream below; flies low and perches on wires"
+      ],
+      "confusedWith": [
+        "Delichon urbicum",
+        "Apus apus"
+      ]
+    },
+    "Delichon urbicum": {
+      "name": "House Martin",
+      "sound": "A soft, dry, chirruping 'prrit', like a quiet purr.",
+      "features": [
+        "A bright white rump on a blue-black back",
+        "Pure white below with a short forked tail; builds a mud nest under the eaves"
+      ],
+      "confusedWith": [
+        "Hirundo rustica",
+        "Apus apus"
+      ]
+    },
+    "Phylloscopus collybita": {
+      "name": "Chiffchaff",
+      "sound": "It says its name over and over: 'chiff-chaff, chiff-chaff, chiff-chiff-chaff'.",
+      "features": [
+        "A small, plain, olive-brown warbler with dark legs",
+        "Dips its tail as it moves through the leaves"
+      ],
+      "confusedWith": [
+        "Phylloscopus trochilus"
+      ]
+    },
+    "Phylloscopus trochilus": {
+      "name": "Willow Warbler",
+      "sound": "A sweet, sad run of notes that falls down the scale and fades away.",
+      "features": [
+        "Almost identical to a Chiffchaff, but with pale legs",
+        "A little yellower, with a clearer pale stripe over the eye; the song is the way to tell"
+      ],
+      "confusedWith": [
+        "Phylloscopus collybita"
+      ]
+    },
+    "Sylvia atricapilla": {
+      "name": "Blackcap",
+      "sound": "A rich, fluting warble that starts scratchy and ends loud and clear. The call is a hard 'tack', like two pebbles knocked together.",
+      "features": [
+        "A grey warbler; the male has a neat black cap",
+        "The female's cap is chestnut brown"
+      ],
+      "confusedWith": [
+        "Parus major",
+        "Periparus ater"
+      ]
+    }
+  }
+}

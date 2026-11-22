@@ -1,0 +1,17 @@
+{
+  "_about": "Hand-checked general facts, used only as a supporting line under a garden fact, and only when the garden's own phenology status for the species equals `status` (so the line backs up the garden data, never contradicts it). Keep entries short, widely documented and UK-specific.",
+  "Apus apus": { "status": "summer_visitor", "fact": "Swifts spend the winter in Africa and come to the UK only to breed." },
+  "Hirundo rustica": { "status": "summer_visitor", "fact": "Swallows spend the winter in southern Africa." },
+  "Delichon urbicum": { "status": "summer_visitor", "fact": "House Martins spend the winter in Africa, south of the Sahara." },
+  "Anthus trivialis": { "status": "summer_visitor", "fact": "Tree Pipits spend the winter in Africa, south of the Sahara." },
+  "Cuculus canorus": { "status": "summer_visitor", "fact": "Cuckoos spend the winter in central Africa." },
+  "Turdus iliacus": { "status": "winter_visitor", "fact": "Most of the UK's Redwings arrive each autumn from Scandinavia and Iceland." },
+  "Turdus pilaris": { "status": "winter_visitor", "fact": "Fieldfares arrive each autumn from Scandinavia." },
+  "Fringilla coelebs": { "status": "winter_visitor", "fact": "Chaffinches from Scandinavia join the UK's own birds each winter." },
+  "Sturnus vulgaris": { "status": "winter_visitor", "fact": "Starlings from northern Europe swell UK numbers every winter." },
+  "Motacilla cinerea": { "status": "winter_visitor", "fact": "Grey Wagtails often move down to lowland towns and gardens for the winter." },
+  "Erithacus rubecula": { "status": "resident", "fact": "Robins are one of the few UK birds that sing right through the winter." },
+  "Gallinula chloropus": { "status": "resident", "fact": "Moorhens are well known for calling through the night." },
+  "Corvus monedula": { "status": "resident", "fact": "Jackdaws usually pair for life." },
+  "Streptopelia decaocto": { "status": "resident", "fact": "Collared Doves only arrived in Britain in the 1950s." }
+}

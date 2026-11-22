@@ -1,0 +1,12 @@
+/* Self-hosted fonts (no third-party request, works offline in the installed app) */
+@import '@fontsource-variable/figtree/wght.css';
+@import '@fontsource-variable/source-serif-4/wght.css';
+@import '@fontsource-variable/source-serif-4/wght-italic.css';
+
+/* Design tokens, then base styles */
+@import './styles/tokens.css';
+@import './styles/base.css';
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;

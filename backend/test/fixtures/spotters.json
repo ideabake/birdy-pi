@@ -1,0 +1,20 @@
+{
+  "spotters": [
+    {
+      "id": "alex",
+      "name": "Alex",
+      "avatar": "/avatars/alex.jpg"
+    },
+    {
+      "id": "sam",
+      "name": "Sam",
+      "avatar": "/avatars/sam.jpg"
+    },
+    {
+      "id": "kit",
+      "name": "Kit",
+      "avatar": "/avatars/kit.jpg",
+      "child": true
+    }
+  ]
+}

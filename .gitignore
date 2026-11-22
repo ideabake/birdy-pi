@@ -1,0 +1,11 @@
+node_modules/
+dist/
+.env
+*.log
+.DS_Store
+
+# Birdy's state when run from a checkout (on a Pi it lives in ~/birdy/data)
+backend/data/*
+# static colour palettes read by the code (not runtime state)
+!backend/data/birdColors.js
+!backend/data/birdColors.json
