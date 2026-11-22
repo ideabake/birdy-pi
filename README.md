@@ -15,14 +15,17 @@ and removing Birdy leaves BirdNET-Pi exactly as it was.
   saved as **mp3**.
 - The UK. The "is this bird likely here?" check, the Learning course and the garden facts are
   written for British birds.
-- The install line you were sent. It holds a private key: don't post it anywhere.
 
 ## Install
 
 1. Connect to your Pi the way you did when you set up BirdNET-Pi (for example
    `ssh yourname@birdnetpi.local`).
-2. Paste the install line and press Enter. It takes a few minutes and ends with an address like
+2. Paste this line and press Enter. It takes a few minutes and ends with an address like
    `http://birdnetpi.local:3001`.
+
+   ```bash
+   curl -fsSL https://raw.githubusercontent.com/ideabake/birdy-pi/main/install.sh | bash
+   ```
 3. Open that address on a phone or computer on your home network. The first visit is a short
    setup:
    1. **BirdNET-Pi**: Birdy finds it and checks it can read it.
@@ -82,30 +85,14 @@ page menu at the top left).
   install [Tailscale](https://tailscale.com/download/linux) on the Pi and your phone, then on
   the Pi run `sudo tailscale serve --bg 3001` and open the `https://…ts.net` address it prints.
   Then turn notifications on from the Watchlist page.
-- **Something else using port 3001?** Install with `BIRDY_PORT=3080` added before `bash` in the
-  install line.
+- **Something else using port 3001?** Install with `BIRDY_PORT=3080` added just before `bash` in
+  the install line (`… | BIRDY_PORT=3080 bash`).
 - **Back up `~/birdy/data`** if you care about your sightings and kept recordings: they can't be
   recreated.
 
 ---
 
 ## For whoever maintains this copy
-
-### Sending someone an install line
-
-The repository is private, so the line carries a read-only token.
-
-1. On GitHub: Settings → Developer settings → Fine-grained tokens → Generate. Repository access:
-   only this repository. Permissions: **Contents: Read-only**. One token per friend lets you
-   revoke one without breaking the others.
-2. Send them this, with the three blanks filled in:
-
-```text
-curl -fsSL -H "Authorization: Bearer TOKEN" -H "Accept: application/vnd.github.raw" https://api.github.com/repos/OWNER/REPO/contents/install.sh | BIRDY_REPO=OWNER/REPO BIRDY_TOKEN=TOKEN bash
-```
-
-The token is saved on their Pi (`~/birdy/.token`, readable only by them) so `birdy update` works.
-When it expires, send a new line; running it again updates in place.
 
 ### Making a release
 

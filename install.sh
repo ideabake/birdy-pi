@@ -2,9 +2,7 @@
 #
 # Install or update Birdy next to BirdNET-Pi.
 #
-#   curl -fsSL -H "Authorization: Bearer <token>" -H "Accept: application/vnd.github.raw" \
-#     https://api.github.com/repos/<owner>/<repo>/contents/install.sh \
-#     | BIRDY_REPO=<owner>/<repo> BIRDY_TOKEN=<token> bash
+#   curl -fsSL https://raw.githubusercontent.com/ideabake/birdy-pi/main/install.sh | bash
 #
 # What it does, all inside ~/birdy (plus one systemd unit):
 #   ~/birdy/runtime/node   Node.js 24, private to Birdy (nothing is installed system-wide)
@@ -15,7 +13,8 @@
 # It never writes inside ~/BirdNET-Pi or ~/BirdSongs.
 #
 # Options (environment):
-#   BIRDY_REPO, BIRDY_TOKEN   the private GitHub repository and a read-only token for it
+#   BIRDY_REPO                the GitHub repository to install from (default ideabake/birdy-pi)
+#   BIRDY_TOKEN               a read-only token, only if that repository is private
 #   BIRDY_PORT                default 3001
 #   BIRDY_BUNDLE              install this release tarball instead of downloading one
 #   BIRDY_NO_SERVICE=1        don't install or start the systemd service
@@ -27,6 +26,7 @@ set -euo pipefail
 BIRDY_HOME="${BIRDY_HOME:-$HOME/birdy}"
 [ -n "$BIRDY_HOME" ] && [ "$BIRDY_HOME" != "/" ] || { echo "BIRDY_HOME is not usable"; exit 1; }
 PORT="${BIRDY_PORT:-3001}"
+DEFAULT_REPO="ideabake/birdy-pi"
 NODE_MAJOR=24
 ASSET="birdy-linux-arm64.tar.gz"
 
@@ -38,6 +38,8 @@ die()  { printf '\n\033[1mBirdy could not be installed:\033[0m %s\n' "$*" >&2; e
 if [ -z "${BIRDY_REPO:-}" ] && [ -f "$BIRDY_HOME/.repo" ]; then BIRDY_REPO="$(cat "$BIRDY_HOME/.repo")"; fi
 if [ -z "${BIRDY_TOKEN:-}" ] && [ -f "$BIRDY_HOME/.token" ]; then BIRDY_TOKEN="$(cat "$BIRDY_HOME/.token")"; fi
 if [ -z "${BIRDY_PORT:-}" ] && [ -f "$BIRDY_HOME/.port" ]; then PORT="$(cat "$BIRDY_HOME/.port")"; fi
+BIRDY_REPO="${BIRDY_REPO:-$DEFAULT_REPO}"
+BIRDY_TOKEN="${BIRDY_TOKEN:-}"
 
 # ---------------------------------------------------------------- checks
 say "Checking this machine"
@@ -98,14 +100,12 @@ fi
 # ---------------------------------------------------------------- the release
 bundle="${BIRDY_BUNDLE:-}"
 if [ -z "$bundle" ]; then
-  if [ -z "${BIRDY_REPO:-}" ] || [ -z "${BIRDY_TOKEN:-}" ]; then
-    die "BIRDY_REPO and BIRDY_TOKEN are needed. Use the full install line you were sent."
-  fi
   say "Downloading the latest Birdy"
   api="https://api.github.com/repos/$BIRDY_REPO"
-  auth=(-H "Authorization: Bearer $BIRDY_TOKEN" -H "X-GitHub-Api-Version: 2022-11-28")
+  auth=(-H "X-GitHub-Api-Version: 2022-11-28")
+  if [ -n "$BIRDY_TOKEN" ]; then auth+=(-H "Authorization: Bearer $BIRDY_TOKEN"); fi
   curl -fsSL "${auth[@]}" -H "Accept: application/vnd.github+json" "$api/releases/latest" -o "$tmp/release.json" \
-    || die "GitHub refused the download. The install token may have expired: ask for a new install line."
+    || die "could not get the latest release from github.com/$BIRDY_REPO. Is the Pi online? (If there is no release yet, there is nothing to install.)"
   read -r version asset_url < <("$NODE" -e '
     const r = JSON.parse(require("fs").readFileSync(process.argv[1], "utf8"));
     const a = (r.assets || []).find((x) => x.name === process.argv[2]);
@@ -140,8 +140,8 @@ if [ -n "$bundle" ]; then
 fi
 
 install -m 755 "$BIRDY_HOME/app/deploy/birdy" "$BIRDY_HOME/bin/birdy"
-if [ -n "${BIRDY_REPO:-}" ]; then printf '%s\n' "$BIRDY_REPO" > "$BIRDY_HOME/.repo"; fi
-if [ -n "${BIRDY_TOKEN:-}" ]; then (umask 077 && printf '%s\n' "$BIRDY_TOKEN" > "$BIRDY_HOME/.token"); fi
+printf '%s\n' "$BIRDY_REPO" > "$BIRDY_HOME/.repo"
+if [ -n "$BIRDY_TOKEN" ]; then (umask 077 && printf '%s\n' "$BIRDY_TOKEN" > "$BIRDY_HOME/.token"); fi
 printf '%s\n' "$PORT" > "$BIRDY_HOME/.port"
 
 # ---------------------------------------------------------------- the service

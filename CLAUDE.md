@@ -51,7 +51,8 @@ BirdNET-Pi (untouched)                         Birdy (~/birdy on the Pi)
 - Frontend: `src/site.jsx` (gate and `useSite()`), `pages/Setup.jsx`, `pages/Settings.jsx`, shared
   form pieces in `components/setup/fields.jsx`. Pages: `/`, `/seasons`, `/insights`, `/learn`,
   `/watchlist`, `/held-back`, `/settings`, `/species/<Genus_species>` (`src/router.js`).
-- Install: `install.sh` (checks, private Node 24 in `~/birdy/runtime`, latest release into
+- Install: one public line, `curl -fsSL https://raw.githubusercontent.com/ideabake/birdy-pi/main/install.sh | bash`.
+  `install.sh` (checks, private Node 24 in `~/birdy/runtime`, latest release into
   `~/birdy/app`, `deploy/birdy.service`), `deploy/birdy` (update, status, logs, restart, uninstall),
   `scripts/make-release.sh` and `.github/workflows/release.yml` (bundle built on arm64 Linux).
 

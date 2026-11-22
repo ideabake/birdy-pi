@@ -8,16 +8,14 @@ PORT="$(cat "$BIRDY_HOME/.port" 2>/dev/null || echo 3001)"
 
 case "${1:-}" in
   update)
-    if [ ! -f "$BIRDY_HOME/.repo" ] || [ ! -f "$BIRDY_HOME/.token" ]; then
-      echo "No saved install details. Use the install line you were sent."
-      exit 1
-    fi
-    repo="$(cat "$BIRDY_HOME/.repo")"
-    token="$(cat "$BIRDY_HOME/.token")"
+    repo="$(cat "$BIRDY_HOME/.repo" 2>/dev/null || echo ideabake/birdy-pi)"
+    token="$(cat "$BIRDY_HOME/.token" 2>/dev/null || true)"
+    auth=()
+    if [ -n "$token" ]; then auth=(-H "Authorization: Bearer $token"); fi
     # Always run the newest installer: it knows how to move on from any older version
-    curl -fsSL -H "Authorization: Bearer $token" -H "Accept: application/vnd.github.raw" \
+    curl -fsSL ${auth[@]+"${auth[@]}"} -H "Accept: application/vnd.github.raw" \
       "https://api.github.com/repos/$repo/contents/install.sh" -o "$BIRDY_HOME/.install.sh" \
-      || { echo "GitHub refused the download. The install token may have expired: ask for a new install line."; exit 1; }
+      || { echo "Could not download the installer from github.com/$repo. Is the Pi online?"; exit 1; }
     BIRDY_REPO="$repo" BIRDY_TOKEN="$token" bash "$BIRDY_HOME/.install.sh"
     rm -f "$BIRDY_HOME/.install.sh"
     ;;
