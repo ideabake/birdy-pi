@@ -1,12 +1,51 @@
+<div align="center">
+
+<img src="site/icon.svg" width="88" alt="Birdy">
+
 # Birdy
 
-A friendlier dashboard for [BirdNET-Pi](https://github.com/Nachtzuster/BirdNET-Pi). It runs on the
-same Raspberry Pi, next to BirdNET-Pi, and shows what your garden has heard: today against a
-usual day, arrivals and departures through the year, each bird's own page, a watchlist, a quiz
-for learning the birds by ear and by eye, and a log of the birds you have seen yourselves.
+**A friendlier dashboard for [BirdNET-Pi](https://github.com/Nachtzuster/BirdNET-Pi).**<br>
+See what your garden has heard, on the Raspberry Pi you already have.
+
+[Website](https://ideabake.github.io/birdy-pi/) · [Install](#install) · [Releases](https://github.com/ideabake/birdy-pi/releases)
+
+[![Latest release](https://img.shields.io/github/v/release/ideabake/birdy-pi?color=2f6b4a&label=release)](https://github.com/ideabake/birdy-pi/releases/latest)
+[![Licence: MIT](https://img.shields.io/badge/licence-MIT-2f6b4a)](LICENSE)
+![Runs on Raspberry Pi 4 and 5](https://img.shields.io/badge/runs%20on-Raspberry%20Pi%204%20%26%205-2f6b4a)
+
+<br>
+
+<a href="https://ideabake.github.io/birdy-pi/"><img src="site/img/today.png" width="820" alt="Birdy's Today page: the bird just heard, today's numbers against a usual day, and detections through the day"></a>
+
+<sub>The Today page, drawn with example data. Try the rest on the <a href="https://ideabake.github.io/birdy-pi/">website</a>.</sub>
+
+</div>
+
+<br>
+
+Birdy runs on the same Raspberry Pi as BirdNET-Pi, next to it, and turns its detections into
+pages you'll want to open. Install it with [one line](#install).
 
 Birdy only **reads** from BirdNET-Pi. It never changes BirdNET-Pi's files, database or settings,
 and removing Birdy leaves BirdNET-Pi exactly as it was.
+
+## What it does
+
+- **Today:** The bird just heard, and today against a usual day, hour by hour.
+- **Seasons:** Who lives with you, who arrives for summer or winter, and when each came and went.
+- **A page for each bird:** Its day, its year, its recordings and facts drawn from your own data.
+- **Likely or not:** With a free eBird key, birds that would never visit your garden are held back. You have the last word.
+- **Learn:** Quiz rounds on your garden's birds, by ear and by eye, with picture-only rounds for children.
+- **Spotted:** Log the birds you actually see, with a league for everyone in the house.
+- **Watchlist:** The bell tells you about a new bird, an unusual one, one back after a month away, or any you choose.
+- **Share:** Turn a day, a fact or the whole garden year into a picture.
+
+<p align="center">
+  <img src="site/img/card-fact.png" width="300" alt="A share card: Swifts stayed 109 days">
+  &nbsp;&nbsp;
+  <img src="site/img/card-year.png" width="300" alt="A share card: the garden year as a chart of twelve birds">
+</p>
+<p align="center"><sub>Two share cards drawn by Birdy, with example data.</sub></p>
 
 ## What you need
 
@@ -127,3 +166,5 @@ code is laid out.
 ## Licence
 
 [MIT](LICENSE). Bird photos, recordings and text fetched while Birdy runs (Wikipedia, iNaturalist, eBird) keep their own licences.
+
+The robin photo in the picture above is by [Francis C. Franklin](https://commons.wikimedia.org/wiki/File:Erithacus_rubecula_with_cocked_head.jpg), [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0).
