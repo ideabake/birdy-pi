@@ -126,7 +126,10 @@ test('install: runs the helper without the service steps, reports the steps, the
   assert.equal(u.status().steps.at(-1), 'Restarting');
   await tick();
   assert.equal(exited, 0);
-  assert.match(readFileSync(join(home, 'data', 'update.log'), 'utf8'), /Checking this machine/);
+  // The log is written through a stream: give it a moment to reach the disk
+  const logPath = join(home, 'data', 'update.log');
+  for (let i = 0; i < 100 && !(existsSync(logPath) && readFileSync(logPath, 'utf8')); i++) await tick();
+  assert.match(readFileSync(logPath, 'utf8'), /Checking this machine/);
 });
 
 test('install: a failed installer is reported in its own words and nothing restarts', async () => {
