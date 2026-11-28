@@ -9,6 +9,7 @@
 #   ~/birdy/app            the release (replaced on every update)
 #   ~/birdy/data           your settings and Birdy's own data (never touched by an update)
 #   ~/birdy/bin/birdy      update | status | logs | restart | uninstall
+#   ~/birdy/bin/birdy-run  what the service starts (goes back a version if an update won't start)
 #   /etc/systemd/system/birdy.service
 # It never writes inside ~/BirdNET-Pi or ~/BirdSongs.
 #
@@ -132,14 +133,21 @@ if [ -n "$bundle" ]; then
   # The native modules must load under this Node before anything is replaced
   (cd "$BIRDY_HOME/app.new/backend" && "$NODE" -e 'new (require("better-sqlite3"))(":memory:").close(); require("@resvg/resvg-js")') \
     || die "the release does not run on this machine. Nothing was changed."
-  rm -rf "${BIRDY_HOME:?}/app.old"
-  if [ -d "$BIRDY_HOME/app" ]; then mv "$BIRDY_HOME/app" "$BIRDY_HOME/app.old"; fi
-  mv "$BIRDY_HOME/app.new" "$BIRDY_HOME/app"
-  rm -rf "${BIRDY_HOME:?}/app.old"
+  rm -rf "${BIRDY_HOME:?}/app.old" "${BIRDY_HOME:?}/app.failed"
+  rm -f "$BIRDY_HOME/.update-pending" "$BIRDY_HOME/.update-failed"
+  if [ -d "$BIRDY_HOME/app" ]; then
+    # The previous version stays until the new one has started (bin/birdy-run goes back to it if not)
+    mv "$BIRDY_HOME/app" "$BIRDY_HOME/app.old"
+    mv "$BIRDY_HOME/app.new" "$BIRDY_HOME/app"
+    printf '0\n' > "$BIRDY_HOME/.update-pending"
+  else
+    mv "$BIRDY_HOME/app.new" "$BIRDY_HOME/app"
+  fi
   note "Birdy $(cat "$BIRDY_HOME/app/VERSION" 2>/dev/null || echo '(local build)')"
 fi
 
 install -m 755 "$BIRDY_HOME/app/deploy/birdy" "$BIRDY_HOME/bin/birdy"
+install -m 755 "$BIRDY_HOME/app/deploy/birdy-run" "$BIRDY_HOME/bin/birdy-run"
 printf '%s\n' "$BIRDY_REPO" > "$BIRDY_HOME/.repo"
 if [ -n "$BIRDY_TOKEN" ]; then (umask 077 && printf '%s\n' "$BIRDY_TOKEN" > "$BIRDY_HOME/.token"); fi
 printf '%s\n' "$PORT" > "$BIRDY_HOME/.port"
@@ -159,6 +167,9 @@ if [ -z "${BIRDY_NO_SERVICE:-}" ]; then
     sleep 1
   done
   [ -n "$ok" ] || die "Birdy was installed but did not start. See why with: $BIRDY_HOME/bin/birdy logs"
+  if [ -f "$BIRDY_HOME/.update-failed" ]; then
+    die "$(cat "$BIRDY_HOME/.update-failed") did not start, so Birdy went back to $(cat "$BIRDY_HOME/app/VERSION" 2>/dev/null || echo the previous version). Nothing was lost. See why with: $BIRDY_HOME/bin/birdy logs"
+  fi
 fi
 
 host="$(hostname 2>/dev/null || echo raspberrypi)"

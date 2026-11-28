@@ -56,6 +56,18 @@ BirdNET-Pi (untouched)                         Birdy (~/birdy on the Pi)
   `~/birdy/app`, `deploy/birdy.service`), `deploy/birdy` (update, status, logs, restart, uninstall),
   `scripts/make-release.sh` and `.github/workflows/release.yml` (bundle built on arm64 Linux).
 
+- **Updates from the page** (`services/updates.js`, `/api/updates`, `components/settings/UpdateCard.jsx`,
+  words in `src/updates/model.js`): only on an installed Birdy (`app/VERSION` is `vX.Y.Z` and
+  `~/birdy/bin/birdy` exists), never a dev checkout. A check of GitHub's latest release every 6 h;
+  "Update now" runs `bin/birdy update` with `BIRDY_NO_SERVICE=1` (no sudo), then the process exits
+  and systemd starts the new version. The service starts `deploy/birdy-run` (`~/birdy/bin/birdy-run`):
+  `install.sh` leaves `~/birdy/.update-pending` and the previous version in `app.old`; `server.js`
+  removes both once listening (`confirmStart`); a version that has not got that far in two starts
+  is swapped back on the third (`app.failed`, `.update-failed`). The POSTs need `X-Birdy: 1`.
+  **A release must still run under the previous release's `birdy.service`**, because the page
+  cannot rewrite it: when the template changes, `needsSsh` makes Settings ask for `birdy update`
+  over SSH. Release notes are shown on the card, so write them for the people using Birdy.
+
 ## Conventions (unchanged from the original)
 - **Likelihood filter, one rule everywhere** (`services/likelihood.js`): raw queries on the
   detections add `AND shown(Date, Sci_Name)` or go through `services/speciesFilter.js`; charts read
@@ -80,6 +92,7 @@ cd frontend && npm ci && npm test && npm run build   # Vitest; the server serves
 BIRDY_DATA_DIR=/tmp/birdy-data BIRDNET_CONF=/path/to/birdnet.conf PORT=3003 node server.js   # from backend/
 scripts/make-release.sh v0.0.0-test                  # a bundle for this machine, in dist/
 BIRDY_HOME=/tmp/birdyhome BIRDY_TEST=1 BIRDY_NO_SERVICE=1 BIRDY_BUNDLE=dist/birdy-darwin-arm64.tar.gz bash install.sh
+BIRDY_HOME=/tmp/birdyhome BIRDY_NODE=$(command -v node) PORT=3003 /tmp/birdyhome/bin/birdy-run   # start it as the service would
 ```
 
 ## Known gaps

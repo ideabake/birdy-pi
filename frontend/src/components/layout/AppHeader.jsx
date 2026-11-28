@@ -10,6 +10,8 @@ import { useState } from 'react';
 import { PiBirdFill } from 'react-icons/pi';
 import { useAudio } from '../../contexts/AudioContext';
 import { useSite } from '../../site';
+import { usePolledJson } from '../../hooks/usePolledJson';
+import { wantsAttention } from '../../updates/model';
 import { navOptions, getViewLabel } from './NavTabs';
 import SpeciesSearch from '../SpeciesSearch';
 import MobileSpeciesSearch from '../MobileSpeciesSearch';
@@ -73,6 +75,9 @@ function AppHeader({
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const { playLiveStream, isLive, isPlaying } = useAudio();
   const { features } = useSite();
+  // A newer Birdy is out (or one step is left on the Pi): a dot on the menu, a note by Settings
+  const { data: updates } = usePolledJson('/api/updates', { pollMs: 30 * 60 * 1000 });
+  const updateWaiting = wantsAttention(updates);
   
   // Get the current view label for mobile dropdown
   const currentViewLabel = getViewLabel(currentView);
@@ -113,6 +118,7 @@ function AppHeader({
                   className="flex items-center gap-2 bg-surface border border-line hover:border-ink rounded-full px-4 py-2 text-sm font-semibold text-ink transition-colors"
                 >
                   {currentViewLabel}
+                  {updateWaiting && <span className="w-2 h-2 rounded-full bg-accent" title="A Birdy update is available" aria-hidden="true" />}
                   <svg 
                     className={cn('w-4 h-4 transition-transform', mobileMenuOpen && 'rotate-180')} 
                     fill="none" 
@@ -152,6 +158,7 @@ function AppHeader({
                           className={cn('w-full text-left px-4 py-2 text-sm transition-colors', currentView === 'settings' ? 'bg-sunken text-ink font-medium' : 'text-ink-2 hover:bg-sunken')}
                         >
                           Settings
+                          {updateWaiting && <span className="float-right t-caption font-medium text-accent">Update available</span>}
                         </button>
                       </div>
                       {/* Listen Live in the menu on phones (a button beside it from md) */}

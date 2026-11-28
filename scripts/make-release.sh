@@ -48,7 +48,12 @@ echo "== smoke test: draw a share card from the staged bundle"
   const png = await renderCard({ kind: "fact", shape: "portrait", look: "field", data: { headline: "Release check" } });
   if (!png || png.length < 1000) throw new Error("the share card came out empty");
   console.log(`   share card ok (${png.length} bytes)`);
-')
+  const { createUpdater } = await import("./services/updates.js");
+  const version = createUpdater().status().current;
+  if (version !== process.argv[1]) throw new Error(`the bundle says it is ${version}, not ${process.argv[1]}`);
+  console.log(`   updater ok (${version})`);
+' "$version")
+[ -x "$stage/deploy/birdy-run" ] || { echo "deploy/birdy-run is missing or not executable"; exit 1; }
 
 mkdir -p "$root/dist"
 out="$root/dist/birdy-$arch.tar.gz"

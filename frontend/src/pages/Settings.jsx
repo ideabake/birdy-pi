@@ -8,6 +8,7 @@ import { useEffect, useState } from 'react';
 import Card from '../components/Card';
 import { PageLayout } from '../components/layout';
 import { GardenFields, PeopleFields, EbirdFields } from '../components/setup/fields';
+import UpdateCard from '../components/settings/UpdateCard';
 import { useSite } from '../site';
 
 const JOB_STATE = { waiting: 'Waiting', running: 'Running', done: 'Done', failed: 'Stopped early' };
@@ -62,7 +63,7 @@ export default function Settings({ onNavigate, onSelectSpecies, currentView }) {
 
   return (
     <PageLayout currentView={currentView} onNavigate={onNavigate} onSelectSpecies={onSelectSpecies}>
-      <div className="max-w-2xl mx-auto px-4 py-6 space-y-4">
+      <div className="max-w-2xl mx-auto px-4 py-6 flex flex-col gap-4">
         {!data || !garden ? <div className="skeleton h-64 rounded-2xl" /> : (
           <>
             <Card>
@@ -99,13 +100,15 @@ export default function Settings({ onNavigate, onSelectSpecies, currentView }) {
               </Card>
             )}
 
+            <UpdateCard />
+
             <Card>
               <Card.Eyebrow>Where things are</Card.Eyebrow>
               <dl className="t-small text-ink-2 mt-2 space-y-1.5 break-words">
                 <div><dt className="inline text-ink font-semibold">BirdNET-Pi database: </dt><dd className="inline">{data.settings.dbPath}</dd></div>
                 <div><dt className="inline text-ink font-semibold">Recordings: </dt><dd className="inline">{data.settings.audioBase}</dd></div>
               </dl>
-              <p className="t-caption text-ink-3 mt-3">Birdy only reads these. To update Birdy, run <code>~/birdy/bin/birdy update</code> on the Pi.</p>
+              <p className="t-caption text-ink-3 mt-3">Birdy only reads these.</p>
             </Card>
           </>
         )}

@@ -1,0 +1,32 @@
+#!/usr/bin/env bash
+# Starts Birdy (systemd runs this; install.sh puts it in ~/birdy/bin).
+#
+# After an update install.sh leaves ~/birdy/.update-pending and keeps the previous version in
+# ~/birdy/app.old. Birdy removes both once it is listening (services/updates.js, confirmStart).
+# If the new version has not got that far in two starts, the third start goes back to the
+# previous version and leaves the failed version's name in ~/birdy/.update-failed.
+set -u
+
+BIRDY_HOME="${BIRDY_HOME:-$HOME/birdy}"
+NODE="${BIRDY_NODE:-$BIRDY_HOME/runtime/node/bin/node}"
+pending="$BIRDY_HOME/.update-pending"
+
+if [ -f "$pending" ]; then
+  tries="$(cat "$pending" 2>/dev/null || true)"
+  case "$tries" in ''|*[!0-9]*) tries=0 ;; esac
+  tries=$((tries + 1))
+  if [ "$tries" -ge 3 ] && [ -f "$BIRDY_HOME/app.old/backend/server.js" ]; then
+    failed="$(cat "$BIRDY_HOME/app/VERSION" 2>/dev/null || echo unknown)"
+    rm -rf "${BIRDY_HOME:?}/app.failed"
+    mv "$BIRDY_HOME/app" "$BIRDY_HOME/app.failed"
+    mv "$BIRDY_HOME/app.old" "$BIRDY_HOME/app"
+    printf '%s\n' "$failed" > "$BIRDY_HOME/.update-failed"
+    rm -f "$pending"
+    echo "Birdy $failed did not start. Back on $(cat "$BIRDY_HOME/app/VERSION" 2>/dev/null || echo the previous version)."
+  else
+    printf '%s\n' "$tries" > "$pending"
+  fi
+fi
+
+cd "$BIRDY_HOME/app/backend" || { echo "No Birdy in $BIRDY_HOME/app"; exit 1; }
+exec "$NODE" server.js

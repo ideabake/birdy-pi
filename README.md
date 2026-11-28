@@ -50,7 +50,11 @@ in the background; Birdy works meanwhile.
 
 ## Looking after it
 
-On the Pi:
+**Updates:** Birdy looks for a newer version a few times a day. When there is one, a dot appears
+on the page menu and **Settings** shows "Update now". It takes about two minutes and keeps all
+your data. If a new version won't start, Birdy goes back to the one before by itself.
+
+The same, and a few other things, from the Pi:
 
 ```bash
 ~/birdy/bin/birdy update
@@ -68,7 +72,8 @@ On the Pi:
 ~/birdy/bin/birdy uninstall
 ```
 
-`update` keeps all your data. `uninstall` asks first, and `uninstall --keep-data` leaves your
+Now and then an update changes how Birdy starts, which needs the Pi's password; Settings then
+asks you to run `birdy update` on the Pi instead. `update` keeps all your data. `uninstall` asks first, and `uninstall --keep-data` leaves your
 settings, sightings, learning progress and kept recordings in `~/birdy/data`.
 
 Change the garden's name, location, people and eBird key any time from **Settings** (in the

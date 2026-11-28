@@ -24,6 +24,7 @@ import phenologyRouter from './routes/phenology.js';
 import seriesRouter from './routes/series.js';
 import { todayRouter, insightsRouter } from './routes/overview.js';
 import shareRouter from './routes/share.js';
+import updatesRouter from './routes/updates.js';
 import likelihoodRouter from './routes/likelihood.js';
 import sightingsRouter from './routes/sightings.js';
 import learningRouter from './routes/learning.js';
@@ -63,6 +64,7 @@ app.use(express.json({ limit: '6mb' })); // room for a few avatar photos from Se
 let ready = false;
 app.get('/api/config', (req, res) => res.json(publicConfig({ ready, sync: syncState() })));
 app.use('/api/settings', settingsRouter);
+app.use('/api/updates', updatesRouter()); // before the gate: an update must not wait for the first build
 app.use('/avatars', express.static(process.env.AVATARS_DIR, { maxAge: '1h' }));
 app.use('/api', (req, res, next) => {
   if (ready || req.path === '/health') return next();

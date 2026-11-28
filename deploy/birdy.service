@@ -7,13 +7,15 @@ Wants=network-online.target
 [Service]
 Type=simple
 User=@USER@
-WorkingDirectory=@BIRDY_HOME@/app/backend
+WorkingDirectory=@BIRDY_HOME@
 Environment=NODE_ENV=production
 Environment=HOST=0.0.0.0
 Environment=PORT=@PORT@
+Environment=BIRDY_HOME=@BIRDY_HOME@
 Environment=BIRDY_DATA_DIR=@BIRDY_HOME@/data
-ExecStart=@BIRDY_HOME@/runtime/node/bin/node server.js
-# Birdy also exits on purpose after a settings change, to start again with the new settings
+# The launcher goes back to the previous version if an update will not start
+ExecStart=@BIRDY_HOME@/bin/birdy-run
+# Birdy also exits on purpose after a settings change or an update, to start again
 Restart=always
 RestartSec=3
 # BirdNET-Pi's own analysis always goes first

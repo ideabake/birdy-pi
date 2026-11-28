@@ -13,10 +13,15 @@ case "${1:-}" in
     auth=()
     if [ -n "$token" ]; then auth=(-H "Authorization: Bearer $token"); fi
     # Always run the newest installer: it knows how to move on from any older version
-    curl -fsSL ${auth[@]+"${auth[@]}"} -H "Accept: application/vnd.github.raw" \
-      "https://api.github.com/repos/$repo/contents/install.sh" -o "$BIRDY_HOME/.install.sh" \
-      || { echo "Could not download the installer from github.com/$repo. Is the Pi online?"; exit 1; }
-    BIRDY_REPO="$repo" BIRDY_TOKEN="$token" bash "$BIRDY_HOME/.install.sh"
+    # (BIRDY_INSTALLER=<file> uses a local one instead: development only)
+    if [ -n "${BIRDY_INSTALLER:-}" ]; then
+      cp "$BIRDY_INSTALLER" "$BIRDY_HOME/.install.sh"
+    else
+      curl -fsSL ${auth[@]+"${auth[@]}"} -H "Accept: application/vnd.github.raw" \
+        "https://api.github.com/repos/$repo/contents/install.sh" -o "$BIRDY_HOME/.install.sh" \
+        || { echo "Could not download the installer from github.com/$repo. Is the Pi online?"; exit 1; }
+    fi
+    BIRDY_HOME="$BIRDY_HOME" BIRDY_REPO="$repo" BIRDY_TOKEN="$token" bash "$BIRDY_HOME/.install.sh"
     rm -f "$BIRDY_HOME/.install.sh"
     ;;
   status)
@@ -45,8 +50,8 @@ case "${1:-}" in
     sudo systemctl disable --now birdy.service 2>/dev/null || true
     sudo rm -f /etc/systemd/system/birdy.service
     sudo systemctl daemon-reload
-    for part in app runtime bin; do rm -rf "${BIRDY_HOME:?}/${part:?}"; done
-    rm -f "$BIRDY_HOME/.repo" "$BIRDY_HOME/.token" "$BIRDY_HOME/.port"
+    for part in app app.old app.new app.failed runtime bin; do rm -rf "${BIRDY_HOME:?}/${part:?}"; done
+    rm -f "$BIRDY_HOME/.repo" "$BIRDY_HOME/.token" "$BIRDY_HOME/.port" "$BIRDY_HOME/.update-pending" "$BIRDY_HOME/.update-failed"
     if [ -n "$keep" ]; then
       echo "Birdy is removed. Your data is still in $BIRDY_HOME/data."
     else
