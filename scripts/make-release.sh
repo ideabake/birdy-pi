@@ -33,10 +33,22 @@ done
 cp "$root/backend/data/birdColors.js" "$root/backend/data/birdColors.json" "$stage/backend/data/"
 (cd "$stage/backend" && npm ci --omit=dev)
 cp -R "$root/frontend/dist" "$stage/frontend/dist"
+# Share cards take their colours from the app's design tokens (services/shareCard/theme.js)
+mkdir -p "$stage/frontend/src/styles"
+cp "$root/frontend/src/styles/tokens.css" "$stage/frontend/src/styles/tokens.css"
 cp -R "$root/deploy" "$stage/deploy"
 cp "$root/install.sh" "$stage/install.sh"
 printf '%s\n' "$version" > "$stage/VERSION"
 printf '%s\n' "$arch" > "$stage/ARCH"
+
+echo "== smoke test: draw a share card from the staged bundle"
+# The tests run in the repo, where every file is present; this catches a file the bundle leaves out
+(cd "$stage/backend" && node --input-type=module -e '
+  const { renderCard } = await import("./services/shareCard/render.js");
+  const png = await renderCard({ kind: "fact", shape: "portrait", look: "field", data: { headline: "Release check" } });
+  if (!png || png.length < 1000) throw new Error("the share card came out empty");
+  console.log(`   share card ok (${png.length} bytes)`);
+')
 
 mkdir -p "$root/dist"
 out="$root/dist/birdy-$arch.tar.gz"
