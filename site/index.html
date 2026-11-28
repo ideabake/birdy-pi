@@ -1,0 +1,781 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Birdy: a friendlier dashboard for BirdNET-Pi</title>
+<meta name="description" content="Birdy runs next to BirdNET-Pi on the same Raspberry Pi and shows what your garden has heard: today against a usual day, arrivals and departures, a quiz, a watchlist and more.">
+<meta property="og:title" content="Birdy: a friendlier dashboard for BirdNET-Pi">
+<meta property="og:description" content="See what your garden has heard. One line to install on the Pi you already have.">
+<meta property="og:image" content="img/card-year.png">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#1f3d2b">
+<link rel="icon" type="image/svg+xml" href="icon.svg">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preload" href="fonts/figtree-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/source-serif-4-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+/* Colours are Birdy's own design tokens (frontend/src/styles/tokens.css); keep the two in step. */
+@font-face { font-family: 'Figtree Variable'; src: url(fonts/figtree-latin-wght-normal.woff2) format('woff2'); font-weight: 300 900; font-display: swap; }
+@font-face { font-family: 'Source Serif 4 Variable'; src: url(fonts/source-serif-4-latin-wght-normal.woff2) format('woff2'); font-weight: 200 900; font-display: swap; }
+:root {
+  color-scheme: light;
+  --page: 246 244 238; --surface: 253 252 249; --sunken: 239 236 228; --line: 227 223 212; --axis: 207 202 188;
+  --ink: 27 31 28; --ink-2: 74 80 73; --ink-3: 102 107 99;
+  --accent: 47 107 74; --accent-strong: 36 85 57; --accent-soft: 227 239 230; --on-accent: 255 255 255;
+  --sun: 184 121 26; --live: 194 65 45; --field: 31 61 43; --on-field: 246 244 238; --grid: 232 228 218; --above-3: 11 103 169;
+  --seq-0: 239 236 228; --seq-1: 195 233 210; --seq-2: 158 215 181; --seq-3: 120 192 151; --seq-4: 80 166 120; --seq-5: 39 136 90; --seq-6: 19 104 66; --seq-7: 7 73 44;
+  --status-resident: 80 160 100; --status-summer: 128 72 16; --status-winter: 48 147 219;
+  --shadow-1: 0 1px 1px rgb(27 31 28 / .05);
+  --shadow-2: 0 2px 6px rgb(27 31 28 / .08), 0 12px 32px rgb(27 31 28 / .14);
+  --shadow-3: 0 4px 12px rgb(27 31 28 / .08), 0 30px 70px rgb(27 31 28 / .18);
+  --sans: 'Figtree Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --serif: 'Source Serif 4 Variable', Georgia, 'Times New Roman', serif;
+  --ease: cubic-bezier(.2, .8, .2, 1);
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: rgb(var(--page)); color: rgb(var(--ink)); font: 400 17px/1.55 var(--sans); -webkit-font-smoothing: antialiased; overflow-x: hidden; }
+a { color: inherit; }
+button { font: inherit; color: inherit; cursor: pointer; }
+h1, h2, h3, p { margin: 0; }
+.wrap { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
+.serif { font-family: var(--serif); }
+.eyebrow { font-size: 12px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: rgb(var(--ink-3)); }
+:focus-visible { outline: 2px solid rgb(var(--accent)); outline-offset: 3px; border-radius: 6px; }
+
+/* Top bar */
+.top { position: sticky; top: 0; z-index: 20; background: rgb(var(--page) / .82); backdrop-filter: saturate(1.4) blur(14px); -webkit-backdrop-filter: saturate(1.4) blur(14px); border-bottom: 1px solid rgb(var(--line) / .7); }
+.top .wrap { display: flex; align-items: center; height: 60px; gap: 28px; }
+.brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 18px; text-decoration: none; }
+.brand .mark { width: 30px; height: 30px; border-radius: 8px; background: rgb(var(--field)); display: grid; place-items: center; color: rgb(var(--on-field)); }
+.brand svg { width: 19px; height: 19px; }
+.top nav { margin-left: auto; display: flex; gap: 24px; font-size: 15px; }
+.top nav a { text-decoration: none; color: rgb(var(--ink-2)); }
+.top nav a:hover { color: rgb(var(--ink)); }
+.btn { display: inline-flex; align-items: center; gap: 8px; height: 44px; padding: 0 20px; border-radius: 999px; font-weight: 600; font-size: 15px; text-decoration: none; border: 1px solid transparent; transition: transform .15s var(--ease), background .15s; white-space: nowrap; }
+.btn:active { transform: scale(.97); }
+.btn-primary { background: rgb(var(--accent)); color: rgb(var(--on-accent)); }
+.btn-primary:hover { background: rgb(var(--accent-strong)); }
+.btn-ghost { border-color: rgb(var(--axis)); background: rgb(var(--surface)); }
+.btn-ghost:hover { border-color: rgb(var(--ink-3)); }
+.btn-sm { height: 36px; padding: 0 14px; font-size: 14px; }
+.btn svg { width: 17px; height: 17px; }
+
+/* Hero */
+.hero { position: relative; padding: 84px 0 0; text-align: center; }
+.pill { display: inline-flex; align-items: center; gap: 8px; height: 32px; padding: 0 14px 0 10px; border-radius: 999px; background: rgb(var(--accent-soft)); color: rgb(var(--accent-strong)); font-size: 14px; font-weight: 600; text-decoration: none; }
+.pill i { width: 8px; height: 8px; border-radius: 50%; background: rgb(var(--accent)); box-shadow: 0 0 0 0 rgb(var(--accent) / .5); animation: ping 2.4s infinite; }
+@keyframes ping { 70%, 100% { box-shadow: 0 0 0 9px rgb(var(--accent) / 0); } }
+h1 { font-family: var(--serif); font-weight: 600; font-size: clamp(40px, 7vw, 76px); line-height: 1.04; letter-spacing: -.02em; margin: 22px auto 0; max-width: 15ch; }
+h1 em { font-style: italic; color: rgb(var(--accent)); }
+.lede { max-width: 56ch; margin: 22px auto 0; font-size: clamp(17px, 2vw, 20px); color: rgb(var(--ink-2)); }
+.cta { display: flex; justify-content: center; gap: 12px; margin-top: 30px; flex-wrap: wrap; }
+.cmd { display: flex; align-items: center; gap: 10px; max-width: 100%; height: 48px; padding: 0 6px 0 16px; border-radius: 12px; background: rgb(var(--field)); color: rgb(var(--on-field)); font: 500 13.5px/1 ui-monospace, 'SF Mono', Menlo, Consolas, monospace; box-shadow: var(--shadow-2); }
+.cmd code { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font: inherit; min-width: 0; }
+.cmd .dollar { opacity: .5; user-select: none; }
+.cmd button { flex: none; height: 36px; padding: 0 14px; border-radius: 8px; border: 0; background: rgb(var(--on-field) / .14); color: inherit; font: 600 13px var(--sans); transition: background .15s; }
+.cmd button:hover { background: rgb(var(--on-field) / .24); }
+.cmd-row { display: flex; justify-content: center; margin-top: 26px; padding: 0 4px; }
+.fine { margin-top: 12px; font-size: 14px; color: rgb(var(--ink-3)); }
+
+/* The app mock-up */
+.stage { margin: 64px auto 0; max-width: 1040px; perspective: 1600px; }
+.app { background: rgb(var(--page)); border: 1px solid rgb(var(--line)); border-radius: 20px; box-shadow: var(--shadow-3); overflow: hidden; text-align: left; transform: rotateX(8deg) translateY(30px); opacity: 0; transition: transform 1.1s var(--ease), opacity .8s; transform-origin: 50% 100%; }
+.in .app { transform: none; opacity: 1; }
+.card { background: rgb(var(--surface)); border: 1px solid rgb(var(--line)); border-radius: 16px; padding: 20px; box-shadow: var(--shadow-1); }
+.card .eyebrow { font-size: 11px; }
+.take { font-family: var(--serif); font-weight: 600; font-size: 21px; line-height: 1.22; margin-top: 6px; letter-spacing: -.005em; }
+
+.play { flex: none; width: 52px; height: 52px; border-radius: 50%; background: rgb(var(--on-field)); color: rgb(var(--field)); display: grid; place-items: center; }
+.play svg { width: 20px; height: 20px; margin-left: 3px; }
+.wave { margin-left: auto; display: flex; align-items: center; gap: 3px; height: 44px; }
+.wave i { width: 3px; border-radius: 3px; background: currentColor; opacity: .75; height: 20%; animation: wave 1.1s ease-in-out infinite alternate; }
+@keyframes wave { to { height: var(--h, 80%); } }
+
+.key { display: flex; gap: 16px; font-size: 12px; color: rgb(var(--ink-3)); margin-top: 10px; }
+
+.rows { margin-top: 10px; }
+.row { display: flex; align-items: center; gap: 12px; padding: 9px 0; border-top: 1px solid rgb(var(--line)); font-size: 15px; }
+.row:first-child { border-top: 0; }
+.av { flex: none; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; background: rgb(var(--accent-soft)); color: rgb(var(--accent-strong)); }
+.av svg { width: 18px; height: 18px; }
+.row .n { font-weight: 600; }
+.row .m { font-size: 12.5px; color: rgb(var(--ink-3)); }
+.row .c { margin-left: auto; font-variant-numeric: tabular-nums; color: rgb(var(--ink-2)); font-weight: 600; }
+.chip { display: inline-flex; align-items: center; gap: 6px; height: 22px; padding: 0 9px; border-radius: 999px; font-size: 12px; font-weight: 600; background: rgb(var(--sunken)); color: rgb(var(--ink-2)); white-space: nowrap; }
+.chip::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: rgb(var(--c, var(--ink-3))); }
+.chip.up { background: rgb(var(--accent-soft)); color: rgb(var(--accent-strong)); }
+.chip.up::before { display: none; }
+
+/* The Today page, drawn like the real one (frontend/src/pages/Dashboard.jsx) */
+.app { font-size: 15px; }
+.a-head { display: flex; align-items: center; gap: 12px; height: 66px; padding: 0 28px; background: rgb(var(--surface)); border-bottom: 1px solid rgb(var(--line)); }
+.a-bird { width: 32px; height: 32px; color: rgb(var(--ink-2)); flex: none; }
+.a-btn { display: inline-flex; align-items: center; gap: 8px; height: 38px; padding: 0 16px; border-radius: 999px; border: 1px solid rgb(var(--line)); font-weight: 600; font-size: 14px; white-space: nowrap; }
+.a-btn svg { width: 15px; height: 15px; }
+.a-sp { flex: 1; }
+.a-ic { width: 36px; height: 36px; display: grid; place-items: center; color: rgb(var(--ink-2)); flex: none; }
+.a-ic svg { width: 21px; height: 21px; }
+.a-search { display: flex; align-items: center; gap: 8px; width: 210px; height: 38px; padding: 0 14px; border-radius: 999px; background: rgb(var(--sunken)); color: rgb(var(--ink-3)); font-size: 14px; }
+.a-search svg { width: 16px; height: 16px; }
+.a-main { padding: 30px 28px 28px; display: grid; gap: 22px; }
+.a-top { display: flex; align-items: center; justify-content: space-between; gap: 8px 20px; flex-wrap: wrap; }
+.a-top h3 { font: 600 32px/1.15 var(--serif); letter-spacing: -.01em; }
+.a-wx { display: flex; gap: 16px; color: rgb(var(--ink-2)); font-size: 15px; }
+.a-wx span { display: inline-flex; align-items: center; gap: 6px; }
+.a-wx svg { width: 17px; height: 17px; color: rgb(var(--ink-3)); }
+.a-upd { display: flex; align-items: center; gap: 6px; font-size: 12.5px; color: rgb(var(--ink-3)); margin-top: 6px; }
+.a-upd i { width: 6px; height: 6px; border-radius: 50%; background: rgb(var(--accent)); }
+.a-hero { position: relative; overflow: hidden; border-radius: 16px; background: rgb(var(--field)); color: #fff; box-shadow: var(--shadow-1); }
+.a-hero::before { content: ''; position: absolute; inset: 0; background: url(img/robin.jpg) center / cover; opacity: .4; filter: blur(8px); transform: scale(1.1); }
+.a-hero-in { position: relative; display: flex; align-items: center; gap: 32px; padding: 40px; }
+.a-photo { flex: none; width: 168px; height: 168px; border-radius: 16px; border: 4px solid #fff; object-fit: cover; box-shadow: 0 10px 24px rgb(0 0 0 / .3); }
+.a-txt { flex: 1; min-width: 0; }
+.a-pill { display: inline-flex; align-items: center; gap: 8px; padding: 5px 12px; border-radius: 999px; background: rgb(var(--surface)); color: rgb(var(--accent)); font-size: 12px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; }
+.a-pill i { width: 8px; height: 8px; border-radius: 50%; background: rgb(var(--accent)); animation: ping 2.4s infinite; }
+.a-name { font: 600 46px/1.1 var(--serif); margin-top: 10px; }
+.a-sci { font-style: italic; color: rgb(255 255 255 / .7); margin: 4px 0 16px; }
+.a-chips { display: flex; flex-wrap: wrap; gap: 8px; font-size: 14px; }
+.a-chips span { display: inline-flex; align-items: center; gap: 8px; padding: 6px 13px; border-radius: 999px; background: rgb(255 255 255 / .15); }
+.a-chips svg { width: 16px; height: 16px; }
+.a-chips .w { background: #fff; color: rgb(31 61 43); font-weight: 600; }
+.a-chips .dim { opacity: .6; }
+.a-play { flex: none; width: 92px; height: 92px; border-radius: 50%; display: grid; place-items: center; background: rgb(var(--accent)); color: rgb(var(--on-accent)); box-shadow: 0 10px 24px rgb(0 0 0 / .3); }
+.a-play svg { width: 40px; height: 40px; margin-left: 4px; }
+.a-tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1px; background: rgb(var(--line)); border: 1px solid rgb(var(--line)); border-radius: 16px; overflow: hidden; box-shadow: var(--shadow-1); }
+.a-tile { background: rgb(var(--surface)); padding: 20px; min-width: 0; }
+.a-lab { display: flex; justify-content: space-between; gap: 8px; font-size: 11px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: rgb(var(--ink-3)); }
+.a-lab svg, .a-acts svg { width: 17px; height: 17px; flex: none; color: rgb(var(--ink-3)); }
+.a-fig { font: 600 38px/1.1 var(--serif); color: rgb(var(--accent)); margin-top: 8px; font-variant-numeric: tabular-nums; }
+.a-fig.word { font-size: 26px; color: rgb(var(--ink)); line-height: 1.6; }
+.a-cmp { margin-top: 8px; font-size: 12.5px; color: rgb(var(--ink-3)); }
+.a-cmp b { color: rgb(var(--above-3)); font-weight: 600; margin-right: 4px; white-space: nowrap; }
+.a-card-top { display: flex; justify-content: space-between; align-items: center; }
+.a-acts { display: flex; gap: 14px; }
+.app .take { font-size: 24px; max-width: 30ch; }
+.app .take b { font-weight: inherit; color: rgb(var(--accent)); }
+#hours { margin-top: 16px; }
+#hours svg { display: block; }
+#hours text { font: 11px var(--sans); fill: rgb(var(--ink-3)); font-variant-numeric: tabular-nums; }
+#hours .bar { fill: rgb(var(--accent)); transform-box: fill-box; transform-origin: 50% 100%; transform: scaleY(0); transition: transform .9s var(--ease); }
+#hours.go .bar { transform: none; }
+.a-key { display: flex; flex-wrap: wrap; gap: 4px 16px; margin-top: 8px; font-size: 12.5px; color: rgb(var(--ink-3)); }
+.a-key span { display: inline-flex; align-items: center; gap: 6px; }
+@media (max-width: 900px) {
+  .a-live, .a-search { display: none; }
+  .a-head { padding: 0 16px; } .a-main { padding: 22px 16px 16px; }
+  .a-hero-in { gap: 22px; padding: 28px; }
+  .a-photo { width: 132px; height: 132px; } .a-name { font-size: 36px; } .a-play { width: 76px; height: 76px; }
+}
+@media (max-width: 700px) {
+  .a-top h3 { font-size: 27px; }
+  .a-hero-in { flex-direction: column; text-align: center; gap: 18px; padding: 24px 18px 28px; }
+  .a-photo { width: 112px; height: 112px; } .a-name { font-size: 30px; }
+  .a-chips { justify-content: center; }
+  .a-tiles { grid-template-columns: 1fr 1fr; }
+  .a-tile { padding: 16px; } .a-fig { font-size: 32px; } .a-fig.word { font-size: 22px; }
+  .app .take { font-size: 21px; }
+}
+
+/* Feature sections */
+section { padding: 120px 0 0; }
+.feature { display: grid; grid-template-columns: 1fr 1.12fr; gap: 72px; align-items: center; }
+.feature.flip > .copy { order: 2; }
+.copy h2, .center h2 { font-family: var(--serif); font-weight: 600; font-size: clamp(30px, 4.2vw, 46px); line-height: 1.08; letter-spacing: -.015em; margin-top: 12px; }
+.copy p { margin-top: 16px; color: rgb(var(--ink-2)); font-size: 18px; max-width: 44ch; }
+.copy ul { list-style: none; padding: 0; margin: 22px 0 0; display: grid; gap: 10px; color: rgb(var(--ink-2)); font-size: 16px; }
+.copy li { display: flex; gap: 10px; }
+.copy li::before { content: ''; flex: none; width: 18px; height: 18px; margin-top: 3px; border-radius: 50%; background: rgb(var(--accent-soft)) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18'%3E%3Cpath d='M5 9.4l2.6 2.6L13 6.6' fill='none' stroke='%232f6b4a' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
+.eyebrow.green { color: rgb(var(--accent)); }
+.mock { position: relative; }
+.mock .card { box-shadow: var(--shadow-2); padding: 24px; }
+.reveal { opacity: 0; transform: translateY(26px); transition: opacity .7s, transform .9s var(--ease); }
+.reveal.in { opacity: 1; transform: none; }
+
+/* Seasons heat rows */
+.heat { margin-top: 18px; display: grid; gap: 7px; }
+.heat .r { display: grid; grid-template-columns: 96px 1fr; align-items: center; gap: 10px; font-size: 13.5px; }
+.heat .lab { display: flex; align-items: center; gap: 7px; white-space: nowrap; }
+.heat .lab::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: rgb(var(--c)); }
+.heat .cells { display: grid; grid-template-columns: repeat(52, 1fr); gap: 1.5px; }
+.heat .cells i { height: 22px; border-radius: 2px; background: rgb(var(--seq-0)); transition: background .5s; }
+.months { display: grid; grid-template-columns: 96px 1fr; gap: 10px; font-size: 11px; color: rgb(var(--ink-3)); margin-top: 16px; }
+.months div { display: flex; justify-content: space-between; }
+
+/* Held back */
+.like { height: 6px; border-radius: 6px; background: rgb(var(--sunken)); overflow: hidden; margin-top: 6px; width: 120px; }
+.like i { display: block; height: 100%; width: 0; background: rgb(var(--accent)); border-radius: 6px; transition: width 1s var(--ease) .2s; }
+.held { background: rgb(var(--sunken)); border-radius: 12px; padding: 12px 14px !important; border: 0 !important; margin-top: 8px; transition: background .3s; }
+.held .like i { background: rgb(var(--sun)); }
+.held .av { background: rgb(var(--surface)); color: rgb(var(--ink-3)); }
+.verdict { margin-left: auto; display: flex; gap: 6px; }
+.verdict button { height: 30px; padding: 0 12px; border-radius: 999px; border: 1px solid rgb(var(--axis)); background: rgb(var(--surface)); font-size: 13px; font-weight: 600; }
+.verdict button:hover { border-color: rgb(var(--ink-3)); }
+
+/* Quiz */
+.quiz-top { display: flex; align-items: center; gap: 10px; }
+.hearts { margin-left: auto; color: rgb(var(--live)); letter-spacing: 2px; font-size: 15px; }
+.streak { font-size: 13px; font-weight: 600; color: rgb(var(--sun)); }
+.listen { display: flex; align-items: center; gap: 14px; margin-top: 16px; padding: 14px 16px; border-radius: 12px; background: rgb(var(--sunken)); color: rgb(var(--accent)); }
+.listen .play { width: 44px; height: 44px; background: rgb(var(--accent)); color: rgb(var(--on-accent)); }
+.listen .wave { margin: 0; flex: 1; justify-content: space-between; height: 38px; }
+.opts { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
+.opts button { height: 50px; border-radius: 12px; border: 1.5px solid rgb(var(--line)); background: rgb(var(--surface)); font-weight: 600; font-size: 16px; transition: border-color .15s, background .2s, transform .15s var(--ease); }
+.opts button:hover:not(:disabled) { border-color: rgb(var(--accent)); }
+.opts button:active:not(:disabled) { transform: scale(.97); }
+.opts .right { background: rgb(var(--accent-soft)); border-color: rgb(var(--accent)); color: rgb(var(--accent-strong)); }
+.opts .wrong { border-color: rgb(var(--live)); color: rgb(var(--live)); animation: shake .35s; }
+@keyframes shake { 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
+.after { min-height: 48px; margin-top: 14px; font-size: 14.5px; color: rgb(var(--ink-2)); display: flex; align-items: center; gap: 12px; }
+.after button { margin-left: auto; flex: none; }
+
+/* League */
+.who { display: flex; gap: 8px; margin-top: 14px; align-items: center; font-size: 14px; color: rgb(var(--ink-3)); flex-wrap: wrap; }
+.who button { height: 36px; padding: 0 14px 0 5px; display: inline-flex; align-items: center; gap: 8px; border-radius: 999px; border: 1px solid rgb(var(--axis)); background: rgb(var(--surface)); font-weight: 600; font-size: 14px; transition: transform .15s var(--ease), border-color .15s; }
+.who button:hover { border-color: rgb(var(--accent)); }
+.who button:active { transform: scale(.94); }
+.who b, .lg b.i { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; background: rgb(var(--accent)); color: rgb(var(--on-accent)); font-size: 12px; }
+.lg { position: relative; margin-top: 18px; height: 162px; }
+.lg .p { position: absolute; left: 0; right: 0; height: 46px; display: grid; grid-template-columns: 26px 62px 1fr 28px; gap: 12px; align-items: center; font-weight: 600; font-size: 15px; transition: transform .6s var(--ease); }
+.lg .track { height: 12px; border-radius: 12px; background: rgb(var(--sunken)); overflow: hidden; }
+.lg .track i { display: block; height: 100%; border-radius: 12px; background: rgb(var(--accent)); width: 0; transition: width .7s var(--ease); }
+.lg .v { text-align: right; font-variant-numeric: tabular-nums; }
+
+/* The bell and its panel */
+.bellbar { display: flex; justify-content: flex-end; padding-right: 22px; }
+.bellbtn { position: relative; width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; background: rgb(var(--surface)); border: 1px solid rgb(var(--line)); color: rgb(var(--ink-2)); box-shadow: var(--shadow-1); }
+.bellbtn svg { width: 23px; height: 23px; }
+.bellbtn b { position: absolute; top: -4px; right: -4px; min-width: 20px; height: 20px; padding: 0 5px; border-radius: 999px; display: grid; place-items: center; background: rgb(var(--live)); color: #fff; font-size: 12px; transition: transform .3s var(--ease), opacity .3s; }
+.bellbtn b.none { transform: scale(0); opacity: 0; }
+.panel { margin-top: 10px; padding: 0 !important; overflow: hidden; }
+.panel-top { display: flex; align-items: center; justify-content: space-between; padding: 14px 18px; border-bottom: 1px solid rgb(var(--line)); font-weight: 700; font-size: 17px; }
+.panel-top button { border: 0; background: none; color: rgb(var(--accent)); font-size: 14px; font-weight: 600; padding: 4px 6px; }
+.panel-top button:hover { text-decoration: underline; }
+.panel-day { padding: 10px 18px 4px; font-size: 11px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: rgb(var(--ink-3)); }
+.note { width: 100%; display: flex; align-items: flex-start; gap: 12px; padding: 12px 18px; border: 0; background: none; text-align: left; opacity: 0; transform: translateY(14px); transition: opacity .5s, transform .7s var(--ease), background .3s; }
+.note.unread { background: rgb(var(--accent-soft) / .5); }
+.in .note { opacity: 1; transform: none; }
+.in .note:nth-of-type(2) { transition-delay: .25s, .25s, 0s; } .in .note:nth-of-type(3) { transition-delay: .5s, .5s, 0s; } .in .note:nth-of-type(4) { transition-delay: .75s, .75s, 0s; }
+.note .av { width: 40px; height: 40px; }
+.note .t { display: block; font-size: 15px; font-weight: 500; line-height: 1.3; }
+.note.unread .t { font-weight: 700; }
+.note .b { display: block; font-size: 14px; color: rgb(var(--ink-2)); line-height: 1.35; }
+.note .k { display: block; font-size: 12.5px; color: rgb(var(--ink-3)); margin-top: 2px; }
+.note .tx { flex: 1; min-width: 0; }
+.note .dot { flex: none; width: 8px; height: 8px; margin-top: 8px; border-radius: 50%; background: rgb(var(--accent)); transition: opacity .3s; }
+.note:not(.unread) .dot { opacity: 0; }
+
+/* Share cards */
+.cards { position: relative; height: 480px; }
+.cards img { position: absolute; width: 58%; height: auto; border-radius: 14px; box-shadow: var(--shadow-3); transition: transform .8s var(--ease); }
+.cards img:first-child { left: 2%; top: 30px; transform: rotate(-5deg); }
+.cards img:last-child { right: 2%; top: 0; transform: rotate(4deg); }
+.cards:hover img:first-child { transform: rotate(-7deg) translate(-8px, -4px); }
+.cards:hover img:last-child { transform: rotate(6deg) translate(8px, -4px); }
+
+/* Small features */
+.center { text-align: center; }
+.center > p { margin: 16px auto 0; max-width: 54ch; color: rgb(var(--ink-2)); font-size: 18px; }
+.grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 44px; text-align: left; }
+.mini { padding: 24px; }
+.mini .ic { width: 40px; height: 40px; border-radius: 10px; display: grid; place-items: center; background: rgb(var(--accent-soft)); color: rgb(var(--accent-strong)); }
+.mini .ic svg { width: 21px; height: 21px; }
+.mini h3 { font-size: 18px; font-weight: 700; margin-top: 16px; }
+.mini p { font-size: 15.5px; color: rgb(var(--ink-2)); margin-top: 6px; }
+
+/* Install band */
+.band { margin-top: 120px; padding: 96px 0; background: rgb(var(--field)); color: rgb(var(--on-field)); }
+.band .eyebrow { color: rgb(var(--on-field) / .6); }
+.band h2 { font-family: var(--serif); font-weight: 600; font-size: clamp(30px, 4.2vw, 46px); line-height: 1.08; margin-top: 12px; }
+.steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 40px; margin-top: 52px; counter-reset: s; }
+.steps div { counter-increment: s; border-top: 1px solid rgb(var(--on-field) / .25); padding-top: 20px; }
+.steps div::before { content: counter(s); font: 600 44px/1 var(--serif); color: rgb(158 215 181); }
+.steps h3 { font-size: 19px; margin-top: 14px; }
+.steps p { margin-top: 8px; font-size: 16px; color: rgb(var(--on-field) / .78); }
+.band .cmd { background: rgb(0 0 0 / .28); box-shadow: none; margin-top: 48px; height: 56px; font-size: 14.5px; }
+.band .cmd button { height: 42px; background: rgb(var(--on-field)); color: rgb(var(--field)); }
+.need { display: grid; grid-template-columns: repeat(3, 1fr); gap: 40px; margin-top: 40px; font-size: 15px; color: rgb(var(--on-field) / .78); }
+.need b { display: block; color: rgb(var(--on-field)); margin-bottom: 2px; }
+code.in { font: 500 .9em ui-monospace, 'SF Mono', Menlo, monospace; background: rgb(var(--on-field) / .14); padding: 1px 6px; border-radius: 5px; }
+
+footer { padding: 40px 0 56px; font-size: 14px; color: rgb(var(--ink-3)); }
+footer .wrap { display: flex; gap: 24px; flex-wrap: wrap; align-items: center; }
+footer nav { margin-left: auto; display: flex; gap: 22px; }
+
+@media (max-width: 900px) {
+  section { padding-top: 88px; }
+  .feature { grid-template-columns: 1fr; gap: 36px; }
+  .feature.flip > .copy { order: 0; }
+  .grid3, .steps, .need { grid-template-columns: 1fr; }
+  .steps, .need { gap: 28px; }
+  .top nav a:not(.btn) { display: none; }
+  .band { margin-top: 88px; padding: 72px 0; }
+  .cards { height: min(118vw, 520px); }
+}
+@media (max-width: 520px) {
+  .wrap { padding: 0 18px; }
+  .hero { padding-top: 56px; }
+  .card { padding: 16px; }
+  .heat .r, .months { grid-template-columns: 78px 1fr; }
+  .heat .cells { gap: 1px; }
+  .verdict { flex-direction: column; }
+  .cmd { font-size: 12px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition-duration: 0ms !important; scroll-behavior: auto !important; }
+  .reveal, .app, .note { opacity: 1; transform: none; }
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="bird" viewBox="0 0 256 256"><path fill="currentColor" d="M236.44,73.34,213.21,57.86A60,60,0,0,0,156,16h-.29C122.79,16.16,96,43.47,96,76.89V96.63L11.63,197.88l-.1.12A16,16,0,0,0,24,224h88A104.11,104.11,0,0,0,216,120V100.28l20.44-13.62a8,8,0,0,0,0-13.32ZM126.15,133.12l-60,72a8,8,0,1,1-12.29-10.24l60-72a8,8,0,1,1,12.29,10.24ZM164,80a12,12,0,1,1,12-12A12,12,0,0,1,164,80Z"/></symbol>
+  <symbol id="play" viewBox="0 0 20 20"><path fill="currentColor" d="M5 3.2v13.6a1 1 0 0 0 1.5.86l11.3-6.8a1 1 0 0 0 0-1.72L6.5 2.34A1 1 0 0 0 5 3.2z"/></symbol>
+  <symbol id="gh" viewBox="0 0 16 16"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></symbol>
+</svg>
+
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="#top"><span class="mark"><svg><use href="#bird"/></svg></span>Birdy</a>
+    <nav>
+      <a href="#features">What it does</a>
+      <a href="#install">Install</a>
+    </nav>
+    <a class="btn btn-ghost btn-sm" href="https://github.com/ideabake/birdy-pi"><svg><use href="#gh"/></svg>GitHub</a>
+  </div>
+</header>
+
+<main id="top">
+  <div class="hero">
+    <div class="wrap">
+      <a class="pill" href="https://github.com/Nachtzuster/BirdNET-Pi"><i></i>For BirdNET-Pi on a Raspberry Pi</a>
+      <h1>Your garden has been <em>busy</em>.</h1>
+      <p class="lede">BirdNET-Pi listens to your garden all day. Birdy turns what it hears into something you'll want to open: today against a usual day, who has arrived and who has left, and a quiz to learn them all by ear.</p>
+      <div class="cmd-row">
+        <div class="cmd"><span class="dollar">$</span><code>curl -fsSL https://raw.githubusercontent.com/ideabake/birdy-pi/main/install.sh | bash</code><button type="button" data-copy>Copy</button></div>
+      </div>
+      <p class="fine">One line on the Pi you already have. Free and open source.</p>
+
+      <div class="stage reveal" id="stage">
+        <div class="app" aria-label="A picture of Birdy's Today page, with example data">
+          <div class="a-head">
+            <svg class="a-bird"><use href="#bird"/></svg>
+            <span class="a-btn">Today<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></span>
+            <span class="a-btn a-live"><svg><use href="#play"/></svg>Listen Live</span>
+            <span class="a-sp"></span>
+            <span class="a-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9.500a6 6 0 0 1 12 0c0 5 2 6.500 2 6.500H4s2-1.500 2-6.500zM10 19.500a2.200 2.200 0 0 0 4 0"/></svg></span>
+            <span class="a-search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="6.500"/><path d="M16 16l4 4"/></svg>Search species</span>
+            <span class="a-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5.500" width="16" height="14" rx="2.500"/><path d="M8 3.500v4M16 3.500v4M4 10.500h16"/></svg><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></span>
+          </div>
+          <div class="a-main">
+            <div>
+              <div class="a-top">
+                <h3>Saturday, 9 May 2026</h3>
+                <div class="a-wx"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.600 5.600 7 7M17 17l1.400 1.400M5.600 18.400 7 17M17 7l1.400-1.400"/></svg>16°C</span><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4s5.500 6 5.500 10a5.500 5.500 0 0 1-11 0C6.500 10 12 4 12 4z"/></svg>58%</span><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20V5M7.500 9.500 12 5l4.500 4.500"/></svg>9 km/h</span></div>
+              </div>
+              <div class="a-upd"><i></i>Updated 14:02</div>
+            </div>
+            <div class="a-hero"><div class="a-hero-in">
+              <img class="a-photo" src="img/robin.jpg" alt="A robin on a branch" width="500" height="400">
+              <div class="a-txt">
+                <span class="a-pill"><i></i>Just heard</span>
+                <div class="a-name">European Robin</div>
+                <div class="a-sci">Erithacus rubecula</div>
+                <div class="a-chips">
+                  <span class="w"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2.500 12S6 5.500 12 5.500 21.500 12 21.500 12 18 18.500 12 18.500 2.500 12 2.500 12z"/><circle cx="12" cy="12" r="3"/></svg>Spotted?</span>
+                  <span><b><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7.500V12l3 3"/></svg></b>14:02<span class="dim" style="padding:0;background:none">· just now</span></span>
+                  <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8.500 12l2.500 2.500 4.500-5"/></svg>85%<i class="dim">·</i><svg viewBox="0 0 16 16" fill="currentColor"><rect x="1" y="9" width="3.500" height="6" rx="1"/><rect x="6.250" y="5" width="3.500" height="10" rx="1"/><rect x="11.500" y="1" width="3.500" height="14" rx="1"/></svg>Expected</span>
+                </div>
+              </div>
+              <span class="a-play"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></span>
+            </div></div>
+            <div class="a-tiles">
+              <div class="a-tile"><div class="a-lab">Detections so far<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V4M8 7.500 12 3.500l4 4M6 11H5v9h14v-9h-1"/></svg></div><div class="a-fig">553</div><div class="a-cmp"><b>▲ +21%</b>on a typical 456 by 14:02</div></div>
+              <div class="a-tile"><div class="a-lab">Species so far<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V4M8 7.500 12 3.500l4 4M6 11H5v9h14v-9h-1"/></svg></div><div class="a-fig">24</div><div class="a-cmp"><b>▲ +26%</b>on a typical 19 by 14:02</div></div>
+              <div class="a-tile"><div class="a-lab">Dawn chorus began<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V4M8 7.500 12 3.500l4 4M6 11H5v9h14v-9h-1"/></svg></div><div class="a-fig">04:38</div><div class="a-cmp">41 min before sunrise · usually 38</div></div>
+              <div class="a-tile"><div class="a-lab">Most heard<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V4M8 7.500 12 3.500l4 4M6 11H5v9h14v-9h-1"/></svg></div><div class="a-fig word">Blackbird</div><div class="a-cmp"><b>▲ +18%</b>on its usual by now</div></div>
+            </div>
+            <div class="card">
+              <div class="a-card-top"><span class="eyebrow">Through the day</span><span class="a-acts"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V4M8 7.500 12 3.500l4 4M6 11H5v9h14v-9h-1"/></svg><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.500M12 7.500v.500"/></svg></span></div>
+              <div class="take">Busier than usual so far: <b>553</b> detections by <b>14:02</b>, against a typical <b>456</b></div>
+              <div id="hours"></div>
+              <div class="a-key">
+                <span><svg width="8" height="12"><rect x="1" y="1" width="6" height="11" rx="1.500" fill="rgb(var(--accent))"/></svg>Today</span>
+                <span><svg width="14" height="8"><line x1="0" x2="14" y1="4" y2="4" stroke="rgb(var(--ink-2))" stroke-width="1.500"/></svg>Usual (median of the previous 14 days)</span>
+                <span><svg width="12" height="12"><rect width="12" height="12" rx="2" fill="rgb(var(--sunken))" stroke="rgb(var(--line))"/></svg>Middle half of those days</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <section id="features">
+    <div class="wrap feature">
+      <div class="copy reveal">
+        <div class="eyebrow green">Seasons</div>
+        <h2>See who arrives, and who leaves</h2>
+        <p>A year of your garden on one chart. Birdy works out which birds live with you, which come for the summer and which only turn up for winter.</p>
+        <ul>
+          <li>First and last dates for every visitor, compared with last year</li>
+          <li>A page for each bird, with its day, its year and its recordings</li>
+          <li>Garden facts written from your own data, never guessed</li>
+        </ul>
+      </div>
+      <div class="mock reveal" id="seasons">
+        <div class="card">
+          <div class="eyebrow">The garden year</div>
+          <div class="take">Swifts left on 17 August. Redwings are back.</div>
+          <div class="months"><span></span><div><span>J</span><span>F</span><span>M</span><span>A</span><span>M</span><span>J</span><span>J</span><span>A</span><span>S</span><span>O</span><span>N</span><span>D</span></div></div>
+          <div class="heat" id="heat"></div>
+          <div class="key" style="margin-top:16px">
+            <span class="chip" style="--c:var(--status-resident)">Resident</span>
+            <span class="chip" style="--c:var(--status-summer)">Summer</span>
+            <span class="chip" style="--c:var(--status-winter)">Winter</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap feature flip">
+      <div class="copy reveal">
+        <div class="eyebrow green">Likely or not</div>
+        <h2>It doubts the birds that shouldn't be there</h2>
+        <p>BirdNET sometimes names a bird that would never visit your garden. With a free eBird key, Birdy checks each one against what birdwatchers report near you at that time of year.</p>
+        <ul>
+          <li>Unlikely birds are held back, not deleted</li>
+          <li>You have the last word: accept or reject any of them</li>
+          <li>Every chart follows the same rule, so the numbers agree</li>
+        </ul>
+      </div>
+      <div class="mock reveal" id="heldback">
+        <div class="card">
+          <div class="eyebrow">Heard this week</div>
+          <div class="take" id="held-take">25 birds shown, 1 held back</div>
+          <div class="rows" style="margin-top:16px">
+            <div class="row"><span class="av"><svg><use href="#bird"/></svg></span><div><div class="n">Robin</div><div class="like"><i data-w="98"></i></div></div><span class="c">98 in 100</span></div>
+            <div class="row"><span class="av"><svg><use href="#bird"/></svg></span><div><div class="n">Blackcap</div><div class="like"><i data-w="74"></i></div></div><span class="c">74 in 100</span></div>
+            <div class="row held" id="held-row"><span class="av"><svg><use href="#bird"/></svg></span><div><div class="n">Black Kite</div><div class="m" id="held-m">BirdNET was 81% sure. Here in May: 3 in 100.</div></div>
+              <span class="verdict"><button type="button" data-v="Accepted. It now counts everywhere.">Accept</button><button type="button" data-v="Rejected. It stays out of your charts.">Reject</button></span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap feature">
+      <div class="copy reveal">
+        <div class="eyebrow green">Learn</div>
+        <h2>Learn your own birds, by ear and by eye</h2>
+        <p>Short quiz rounds built from the birds in your garden, using your own recordings. Wrong answers come back sooner; right ones after 1, 2, 4 and 8 days.</p>
+        <ul>
+          <li>A course of 53 British birds, in a sensible teaching order</li>
+          <li>Picture-only rounds for children</li>
+          <li>Hearts, streaks, stickers and a weekly family league</li>
+        </ul>
+        <p style="font-size:15px;color:rgb(var(--ink-3))">Have a go. This one has no sound, so there's a clue in the wave.</p>
+      </div>
+      <div class="mock reveal">
+        <div class="card" id="quiz">
+          <div class="quiz-top"><span class="eyebrow">Garden regulars · question <span id="qn">1</span> of 3</span><span class="hearts" id="hearts" aria-label="hearts left">♥♥♥♥♥</span></div>
+          <div class="take">Who's singing?</div>
+          <div class="listen"><span class="play"><svg><use href="#play"/></svg></span><div class="wave" data-wave="34"></div></div>
+          <div class="opts" id="opts"></div>
+          <div class="after"><span id="qmsg">A short burst, very loud for its size, with a trill in the middle.</span><button class="btn btn-primary btn-sm" id="qnext" type="button" hidden>Next</button></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap feature flip">
+      <div class="copy reveal">
+        <div class="eyebrow green">Spotted</div>
+        <h2>Hearing is one thing. Seeing counts too.</h2>
+        <p>Tap Spotted when someone actually sees a bird. Birdy keeps each person's list and runs a league for the month, the year and all time.</p>
+        <ul>
+          <li>Add everyone in the house during setup, children included</li>
+          <li>"Field quests": birds you've learned but never seen</li>
+        </ul>
+      </div>
+      <div class="mock reveal" id="league">
+        <div class="card">
+          <div class="eyebrow">Family league · May</div>
+          <div class="take" id="lg-take">Sam leads with 14 birds seen</div>
+          <div class="lg" id="lg"></div>
+          <div class="who" id="who"><span>A Goldcrest! Who saw it?</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap feature">
+      <div class="copy reveal">
+        <div class="eyebrow green">Watchlist</div>
+        <h2>Know when something good turns up</h2>
+        <p>The bell at the top of Birdy collects the moments worth knowing about: a bird new to the garden, an unusual one, a visitor back after a month away, or anything on your watchlist.</p>
+        <ul>
+          <li>One note per bird per day, so it never floods</li>
+          <li>Play the recording straight from the list</li>
+          <li>Put any bird on your watchlist to hear about it every time</li>
+        </ul>
+      </div>
+      <div class="mock reveal">
+        <div id="bell">
+          <div class="bellbar"><span class="bellbtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9.500a6 6 0 0 1 12 0c0 5 2 6.500 2 6.500H4s2-1.500 2-6.500zM10 19.500a2.200 2.200 0 0 0 4 0"/></svg><b id="bell-n">3</b></span></div>
+          <div class="card panel">
+            <div class="panel-top">Notifications<button type="button" id="bell-all">Mark all read</button></div>
+            <div class="panel-day">Today</div>
+            <button type="button" class="note unread"><span class="av"><svg><use href="#bird"/></svg></span><span class="tx"><span class="t">New for the garden: Nuthatch</span><span class="b">First ever detection · heard at 07:41</span><span class="k">New for the garden · 20 min ago</span></span><span class="dot"></span></button>
+            <button type="button" class="note unread"><span class="av"><svg><use href="#bird"/></svg></span><span class="tx"><span class="t">Swift is back</span><span class="b">First since 17 Aug · heard at 06:58</span><span class="k">Back · 1 h ago</span></span><span class="dot"></span></button>
+            <button type="button" class="note unread"><span class="av"><svg><use href="#bird"/></svg></span><span class="tx"><span class="t">Bullfinch heard</span><span class="b">On your watchlist · heard at 06:20</span><span class="k">Watchlist · 2 h ago</span></span><span class="dot"></span></button>
+            <div class="panel-day">Yesterday</div>
+            <button type="button" class="note"><span class="av"><svg><use href="#bird"/></svg></span><span class="tx"><span class="t">Unusual visitor: Hawfinch</span><span class="b">Rarely reported locally at this time of year · heard at 16:12</span><span class="k">Unusual · yesterday</span></span><span class="dot"></span></button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap feature flip">
+      <div class="copy reveal">
+        <div class="eyebrow green">Share</div>
+        <h2>Cards worth sending to the group chat</h2>
+        <p>Turn a day, a fact or the whole garden year into a picture, ready for messages or a story. Two looks, two shapes.</p>
+        <p style="font-size:15px;color:rgb(var(--ink-3))">These two were drawn by Birdy, with example data.</p>
+      </div>
+      <div class="mock reveal">
+        <div class="cards">
+          <img src="img/card-fact.png" alt="A share card: Swifts stayed 109 days" width="1080" height="1350" loading="lazy">
+          <img src="img/card-year.png" alt="A share card: the garden year as a chart of twelve birds" width="1080" height="1350" loading="lazy">
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap center">
+      <div class="eyebrow green reveal">Built to be left alone</div>
+      <h2 class="reveal">A good guest on your Pi</h2>
+      <div class="grid3">
+        <div class="card mini reveal">
+          <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 12S6 5.5 12 5.5 21.500 12 21.500 12 18 18.500 12 18.500 2.500 12 2.500 12z"/><circle cx="12" cy="12" r="3"/></svg></div>
+          <h3>It only reads</h3>
+          <p>Birdy never changes BirdNET-Pi's files, database or settings. Remove Birdy and BirdNET-Pi is exactly as it was.</p>
+        </div>
+        <div class="card mini reveal">
+          <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.6-5.900M20 4v4.500h-4.500"/></svg></div>
+          <h3>Updates from the page</h3>
+          <p>When there's a new version, Settings shows "Update now". Two minutes, your data kept, and it goes back by itself if the new one won't start.</p>
+        </div>
+        <div class="card mini reveal">
+          <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11.500 12 4l8 7.500M6.500 10v9.500h11V10"/></svg></div>
+          <h3>It stays at home</h3>
+          <p>Everything runs on your Pi, on your home network. No account, no cloud, and BirdNET-Pi's own analysis always goes first.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="band" id="install">
+    <div class="wrap">
+      <div class="eyebrow">Install</div>
+      <h2>Three steps, a few minutes</h2>
+      <div class="steps">
+        <div><h3>Connect to your Pi</h3><p>The way you did when you set up BirdNET-Pi, for example <code class="in">ssh you@birdnetpi.local</code></p></div>
+        <div><h3>Paste one line</h3><p>It takes a few minutes and ends with an address like <code class="in">http://birdnetpi.local:3001</code></p></div>
+        <div><h3>Open it</h3><p>On any phone or computer at home. A short setup names your garden and reads your detections.</p></div>
+      </div>
+      <div class="cmd"><span class="dollar">$</span><code>curl -fsSL https://raw.githubusercontent.com/ideabake/birdy-pi/main/install.sh | bash</code><button type="button" data-copy>Copy</button></div>
+      <div class="need">
+        <div><b>A Raspberry Pi 4 or 5</b>2 GB or more, already running BirdNET-Pi on 64-bit Raspberry Pi OS.</div>
+        <div><b>BirdNET-Pi's defaults</b>Bird names in English and recordings saved as mp3.</div>
+        <div><b>A garden in the UK</b>The likelihood check, the course and the garden facts are written for British birds.</div>
+      </div>
+      <div class="cta" style="justify-content:flex-start;margin-top:44px">
+        <a class="btn" style="background:rgb(var(--on-field));color:rgb(var(--field))" href="https://github.com/ideabake/birdy-pi#readme">Read the full guide</a>
+        <a class="btn" style="border-color:rgb(var(--on-field) / .4)" href="https://github.com/ideabake/birdy-pi"><svg><use href="#gh"/></svg>View on GitHub</a>
+      </div>
+    </div>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span class="brand" style="font-size:15px"><span class="mark" style="width:24px;height:24px;border-radius:6px"><svg style="width:15px;height:15px"><use href="#bird"/></svg></span>Birdy</span>
+    <span>MIT licence. A separate project from BirdNET-Pi; it only reads from it. Robin photo: <a href="https://commons.wikimedia.org/wiki/File:Erithacus_rubecula_with_cocked_head.jpg">Francis C. Franklin</a>, <a href="https://creativecommons.org/licenses/by-sa/3.0">CC BY-SA 3.0</a>.</span>
+    <nav><a href="https://github.com/ideabake/birdy-pi">GitHub</a><a href="https://github.com/ideabake/birdy-pi/releases">Releases</a></nav>
+  </div>
+</footer>
+
+<script>
+(() => {
+  const $ = (s, el = document) => el.querySelector(s);
+  const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // Reveal on scroll; each mock-up starts its own animation when it is first seen
+  const seen = new Map();
+  const io = new IntersectionObserver((entries) => entries.forEach((e) => {
+    if (!e.isIntersecting) return;
+    e.target.classList.add('in');
+    seen.get(e.target)?.();
+    io.unobserve(e.target);
+  }), { threshold: 0.12 });
+  $$('.reveal').forEach((el) => io.observe(el));
+  const onSeen = (id, fn) => seen.set($(id), fn);
+
+  // Copy buttons
+  $$('[data-copy]').forEach((b) => b.addEventListener('click', async () => {
+    const text = b.parentElement.querySelector('code').textContent;
+    try { await navigator.clipboard.writeText(text); b.textContent = 'Copied'; }
+    catch { b.textContent = 'Select and copy'; }
+    setTimeout(() => { b.textContent = 'Copy'; }, 1800);
+  }));
+
+  // Sound waves
+  $$('[data-wave]').forEach((w) => {
+    const n = Number(w.dataset.wave);
+    for (let i = 0; i < n; i++) {
+      const bar = document.createElement('i');
+      const burst = 0.35 + 0.65 * Math.abs(Math.sin(i * 0.9) * Math.cos(i * 0.37));
+      bar.style.setProperty('--h', `${Math.round(18 + burst * 82)}%`);
+      bar.style.animationDelay = `${-(i * 137) % 1100}ms`;
+      w.append(bar);
+    }
+  });
+
+  // Today: each hour against the same hour on the previous 14 days (example numbers; "now" is 2 pm)
+  const today = [0, 0, 0, 1, 6, 31, 58, 74, 61, 49, 38, 30, 26, 27, null, null, null, null, null, null, null, null, null, null];
+  const usual = [0, 0, 0, 1, 4, 22, 44, 52, 47, 40, 33, 28, 24, 22, 23, 25, 30, 33, 18, 7, 2, 1, 0, 0];
+  const hours = $('#hours');
+  const drawHours = () => {
+    const W = hours.clientWidth; if (!W) return;
+    const [H, L, B, TOP, FIRST, LAST] = [170, 34, 18, 80, 3, 22];
+    const slot = (W - L) / (LAST - FIRST + 1);
+    const barW = Math.max(2, Math.min(18, slot - 3));
+    const y = (v) => 4 + (1 - v / TOP) * (H - B - 4);
+    let out = '';
+    [0, 40, 80].forEach((t) => { out += `<line x1="${L}" x2="${W}" y1="${y(t)}" y2="${y(t)}" stroke="rgb(var(--${t ? 'grid' : 'axis'}))"/><text x="${L - 6}" y="${y(t) + 4}" text-anchor="end">${t}</text>`; });
+    for (let h = FIRST; h <= LAST; h++) {
+      const i = h - FIRST; const x = L + i * slot + (slot - barW) / 2; const m = usual[h];
+      const [q1, q3] = [m * 0.72, m * 1.32];
+      if (m > 2) out += `<rect x="${x - 1}" y="${y(q3)}" width="${barW + 2}" height="${y(q1) - y(q3)}" rx="2" fill="rgb(var(--sunken))"/>`;
+      if (today[h]) out += `<rect class="bar" style="transition-delay:${i * 40}ms" x="${x + barW * 0.2}" y="${y(today[h])}" width="${barW * 0.6}" height="${y(0) - y(today[h])}" rx="1.5"/>`;
+      if (m) out += `<line x1="${x - 1}" x2="${x + barW + 1}" y1="${y(m)}" y2="${y(m)}" stroke="rgb(var(--ink-2))" stroke-width="1.5"/>`;
+      if (h % (slot * 3 < 44 ? 6 : 3) === 0) out += `<text x="${L + i * slot + slot / 2}" y="${H - 4}" text-anchor="middle">${String(h).padStart(2, '0')}:00</text>`;
+    }
+    hours.innerHTML = `<svg width="${W}" height="${H}" role="img" aria-label="Detections per hour against a usual day">${out}</svg>`;
+  };
+  drawHours();
+  addEventListener('resize', drawHours);
+  onSeen('#stage', () => setTimeout(() => hours.classList.add('go'), 500));
+
+  // Seasons: a year in weeks (example data)
+  const span = (from, to, top) => Array.from({ length: 52 }, (_, w) => {
+    const inside = from <= to ? w >= from && w <= to : w >= from || w <= to;
+    if (!inside) return 0;
+    const len = from <= to ? to - from : 52 - from + to;
+    const pos = from <= to ? w - from : (w >= from ? w - from : 52 - from + w);
+    return Math.max(1, Math.min(top, 1 + Math.min(pos, len - pos)) - ((w * 7) % 5 === 0 ? 1 : 0));
+  });
+  const all = (top) => Array.from({ length: 52 }, (_, w) => top - ((w * 11) % 4 === 0 ? 1 : 0) - (w > 26 && w < 34 ? 2 : 0));
+  const year = [
+    ['Blackbird', 'resident', all(6)], ['Robin', 'resident', all(7)], ['Wren', 'resident', all(5)],
+    ['Chiffchaff', 'summer', span(11, 38, 6)], ['Swallow', 'summer', span(15, 37, 4)], ['Swift', 'summer', span(17, 32, 6)],
+    ['Redwing', 'winter', span(41, 11, 5)], ['Fieldfare', 'winter', span(43, 9, 4)],
+  ];
+  const heat = $('#heat');
+  year.forEach(([name, status, steps]) => {
+    const r = document.createElement('div');
+    r.className = 'r';
+    r.innerHTML = `<span class="lab" style="--c:var(--status-${status})">${name}</span><div class="cells">${steps.map((s) => `<i data-s="${s}"></i>`).join('')}</div>`;
+    heat.append(r);
+  });
+  onSeen('#seasons', () => $$('.cells', heat).forEach((row) => $$('i', row).forEach((c, w) => {
+    if (c.dataset.s === '0') return;
+    setTimeout(() => { c.style.background = `rgb(var(--seq-${c.dataset.s}))`; }, still ? 0 : 300 + w * 22);
+  })));
+
+  // Held back
+  onSeen('#heldback', () => $$('.like i').forEach((b) => { b.style.width = `${b.dataset.w}%`; }));
+  $$('.verdict button').forEach((b) => b.addEventListener('click', () => {
+    const accepted = b.textContent === 'Accept';
+    $('#held-m').textContent = b.dataset.v;
+    $('#held-take').textContent = accepted ? '26 birds shown, none held back' : '25 birds shown, 1 rejected by you';
+    $('#held-row').style.background = accepted ? 'rgb(var(--accent-soft))' : '';
+    b.parentElement.remove();
+  }));
+
+  // Quiz
+  const questions = [
+    { a: 'Wren', o: ['Robin', 'Wren', 'Dunnock', 'Blackbird'], clue: 'A short burst, very loud for its size, with a trill in the middle.', tell: 'Wren. Tiny bird, enormous voice, and always that rattling trill.' },
+    { a: 'Chiffchaff', o: ['Great Tit', 'Blackcap', 'Chiffchaff', 'Chaffinch'], clue: 'Two notes, over and over, and it says its own name.', tell: 'Chiffchaff. "Chiff-chaff, chiff-chaff", from March until autumn.' },
+    { a: 'Swift', o: ['Swallow', 'Starling', 'House Martin', 'Swift'], clue: 'A thin scream, high overhead on a summer evening.', tell: 'Swift. They scream in fast groups around the rooftops.' },
+  ];
+  let q = 0; let hearts = 5;
+  const [opts, msg, next] = [$('#opts'), $('#qmsg'), $('#qnext')];
+  const ask = () => {
+    const { o, clue } = questions[q];
+    $('#qn').textContent = q + 1;
+    msg.textContent = clue; next.hidden = true;
+    opts.innerHTML = o.map((name) => `<button type="button">${name}</button>`).join('');
+  };
+  opts.addEventListener('click', (e) => {
+    const b = e.target.closest('button'); if (!b || b.disabled) return;
+    const { a, tell } = questions[q];
+    const right = b.textContent === a;
+    $$('button', opts).forEach((x) => { x.disabled = true; if (x.textContent === a) x.classList.add('right'); });
+    if (!right) { b.classList.add('wrong'); hearts = Math.max(0, hearts - 1); $('#hearts').textContent = '♥'.repeat(hearts) + '♡'.repeat(5 - hearts); }
+    msg.textContent = right ? `Yes. ${tell}` : `Not this time. ${tell}`;
+    next.textContent = q === questions.length - 1 ? 'Play again' : 'Next';
+    next.hidden = false;
+  });
+  next.addEventListener('click', () => {
+    q = (q + 1) % questions.length;
+    if (q === 0) { hearts = 5; $('#hearts').textContent = '♥♥♥♥♥'; }
+    ask();
+  });
+  ask();
+
+  // The bell: tap a note to mark it read
+  const bellCount = () => { const n = $$('#bell .note.unread').length; const b = $('#bell-n'); if (n) b.textContent = n; b.classList.toggle('none', !n); };
+  $$('#bell .note').forEach((el) => el.addEventListener('click', () => { el.classList.remove('unread'); bellCount(); }));
+  $('#bell-all').addEventListener('click', () => { $$('#bell .note').forEach((el) => el.classList.remove('unread')); bellCount(); });
+
+  // Family league (made-up people)
+  const people = [{ n: 'Sam', v: 14 }, { n: 'Jo', v: 11 }, { n: 'Ada', v: 9 }];
+  const lg = $('#lg'); const who = $('#who');
+  people.forEach((p) => {
+    p.el = document.createElement('div'); p.el.className = 'p';
+    p.el.innerHTML = `<b class="i">${p.n[0]}</b><span>${p.n}</span><div class="track"><i></i></div><span class="v"></span>`;
+    lg.append(p.el);
+    const b = document.createElement('button'); b.type = 'button';
+    b.innerHTML = `<b>${p.n[0]}</b>${p.n}`;
+    b.addEventListener('click', () => { p.v += 1; draw(); });
+    who.append(b);
+  });
+  const draw = () => {
+    const order = [...people].sort((a, b) => b.v - a.v);
+    const max = Math.max(16, order[0].v);
+    order.forEach((p, i) => {
+      p.el.style.transform = `translateY(${i * 54}px)`;
+      $('.track i', p.el).style.width = `${(p.v / max) * 100}%`;
+      $('.v', p.el).textContent = p.v;
+    });
+    const tie = order[0].v === order[1].v;
+    $('#lg-take').textContent = tie ? `${order[0].n} and ${order[1].n} are level on ${order[0].v}` : `${order[0].n} leads with ${order[0].v} birds seen`;
+  };
+  people.forEach((p, i) => { p.el.style.transform = `translateY(${i * 54}px)`; $('.v', p.el).textContent = p.v; });
+  onSeen('#league', draw);
+})();
+</script>
+</body>
+</html>
